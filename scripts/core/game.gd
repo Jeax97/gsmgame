@@ -1,0 +1,748 @@
+extends Node
+## Stato di gioco e simulazione (autoload "Game"). Operatore mobile su scala mondiale.
+
+signal day_passed
+signal month_passed
+signal network_changed
+signal state_changed
+signal log_added(entry: Dictionary)
+signal game_started
+signal game_over(reason: String)
+signal speed_changed(speed: int)
+
+const DAYS_IN_MONTH := [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+const SPEED_SEC_PER_DAY := [0.0, 0.40, 0.12, 0.035]
+const SAVE_PATH := "user://salvataggio.json"
+const ERA_CASH := {1995: 140e6, 2005: 450e6, 2012: 700e6, 2020: 1100e6}
+
+var geo: WorldData
+var net: Network
+var running := false
+var rng := RandomNumberGenerator.new()
+
+var company := {"name": "Nuovo Operatore", "short": "NO", "color": Color("#3fd0c9")}
+var seed_value := 1
+var start_year := 1995
+var year := 1995
+var month := 1
+var day := 1
+var speed := 0
+var _acc := 0.0
+
+var home_cid := 0
+var markets := {}            # cid -> CountryMarket
+var cash := 0.0
+var debt := 0.0
+var interest_rate := 0.065
+var assets := 0.0
+var distress_months := 0
+var month_capex := 0.0
+var sites: Array = []
+var next_site_id := 1
+var _next_offer_id := 1
+var history: Array = []
+var logs: Array = []
+var last_pl := {}
+
+
+func ensure_geo() -> bool:
+	if geo != null:
+		return true
+	geo = WorldData.new()
+	return geo.load_all()
+
+
+# ------------------------------------------------------------------ nuova partita
+
+func new_game(params: Dictionary) -> void:
+	ensure_geo()
+	company["name"] = params.get("name", "Nuovo Operatore")
+	company["short"] = params.get("short", _initials(company["name"]))
+	company["color"] = params.get("color", Color("#3fd0c9"))
+	seed_value = int(params.get("seed", randi() % 100000))
+	start_year = int(params.get("year", 1995))
+	home_cid = int(params.get("cid", geo.country_by_iso["IT"]["id"]))
+	rng.seed = seed_value * 7 + 3
+	year = start_year
+	month = 1
+	day = 1
+	speed = 0
+	markets.clear()
+	sites.clear()
+	logs.clear()
+	history.clear()
+	next_site_id = 1
+	_next_offer_id = 1
+	distress_months = 0
+	month_capex = 0.0
+	debt = 0.0
+	assets = 0.0
+	last_pl = {}
+	_make_net()
+	var mk := ensure_market(home_cid)
+	var scale := (0.4 + 0.6 * clampf(mk.price_level, 0.05, 1.6)) * clampf(sqrt(mk.total_pop / 59e6), 0.35, 2.5)
+	cash = float(ERA_CASH.get(start_year, 300e6)) * scale
+	mk.entered = true
+	mk.entered_year = year
+	mk.awareness = 0.03
+	_create_default_offer(mk)
+	running = true
+	add_log("Fondata %s con sede in %s. Capitale iniziale %s." % [company["name"], mk.name, Defs.fmt_money(cash)], "info")
+	add_log("Primo passo: acquista spettro (scheda Spettro), poi costruisci siti nelle città principali.", "hint")
+	_record_history()
+	game_started.emit()
+	state_changed.emit()
+	network_changed.emit()
+
+
+func _make_net() -> void:
+	net = Network.new(geo)
+	net.sites_ref = sites
+	net.holdings_fn = func(cid: int) -> Dictionary:
+		return markets[cid].holdings["player"] if markets.has(cid) else {}
+
+
+func _initials(n: String) -> String:
+	var s := ""
+	for p in n.strip_edges().split(" ", false):
+		s += p.substr(0, 1).to_upper()
+		if s.length() >= 2:
+			break
+	return s if s != "" else "OP"
+
+
+func new_offer_id() -> int:
+	_next_offer_id += 1
+	return _next_offer_id - 1
+
+
+## Crea (se serve) il modello di mercato di un paese, anche solo per consultarlo.
+func ensure_market(cid: int) -> CountryMarket:
+	if markets.has(cid):
+		return markets[cid]
+	var mk := CountryMarket.new()
+	mk.setup(geo.country_by_id[cid], year, seed_value)
+	markets[cid] = mk
+	return mk
+
+
+func market(cid: int) -> CountryMarket:
+	return markets.get(cid, null)
+
+
+func market_pop(cid: int) -> float:
+	if markets.has(cid):
+		return markets[cid].total_pop
+	return float(geo.country_by_id[cid].get("pop_ghsl", 1.0))
+
+
+func entered_markets() -> Array:
+	var out := []
+	for cid in markets:
+		if markets[cid].entered:
+			out.append(markets[cid])
+	return out
+
+
+func enter_country(cid: int) -> bool:
+	var mk := ensure_market(cid)
+	if mk.entered:
+		return true
+	var fee := mk.entry_fee()
+	if not spend(fee, "Licenza di operatore in %s" % mk.name):
+		return false
+	mk.entered = true
+	mk.entered_year = year
+	mk.awareness = 0.01
+	_create_default_offer(mk)
+	add_log("Ottenuta la licenza di operatore mobile in %s (%s)." % [mk.name, Defs.fmt_money(fee)], "spectrum")
+	state_changed.emit()
+	return true
+
+
+func _create_default_offer(mk: CountryMarket) -> void:
+	var t := "2G"
+	for k in Defs.GEN_ORDER:
+		if mk.tech_allowed(k, year):
+			t = k
+	var need := mk.data_demand_gb(year_f())
+	create_offer(mk, {"name": "Prima", "price": snappedf(28.0 * mk.price_level, 0.5) - 0.01, "minutes": snappedf(Defs.voice_demand_min(year_f()), 10.0),
+		"sms": 100, "gb": snappedf(need * 1.2, 0.5) if need > 0.5 else 0.0, "tech": t, "contract": "prepaid"})
+
+
+# ------------------------------------------------------------------ spettro
+
+func buy_spectrum(cid: int, band: String, n: int) -> bool:
+	var mk := ensure_market(cid)
+	if not mk.entered:
+		add_log("Serve prima la licenza di operatore in %s." % mk.name, "warn")
+		return false
+	if not mk.bands_released.has(band) or mk.blocks_free(band) < n:
+		return false
+	var cost := mk.band_price(band, year_f()) * n
+	if not spend(cost, "Spettro %s in %s" % [Defs.BANDS[band]["label"], mk.name]):
+		return false
+	mk.holdings["player"][band] = int(mk.holdings["player"].get(band, 0)) + n
+	add_log("%s: acquisiti %d blocchi %s (%.0f MHz) per %s." % [mk.name, n, Defs.BANDS[band]["label"], n * float(Defs.BANDS[band]["block_mhz"]), Defs.fmt_money(cost)], "spectrum")
+	net.rebuild_country(cid)
+	network_changed.emit()
+	state_changed.emit()
+	return true
+
+
+# ------------------------------------------------------------------ offerte
+
+func create_offer(mk: CountryMarket, spec: Dictionary) -> Dictionary:
+	var o := {"id": new_offer_id(), "op": "player", "name": spec.get("name", "Offerta"), "price": float(spec.get("price", 20.0)),
+		"minutes": float(spec.get("minutes", 200.0)), "sms": int(spec.get("sms", 100)), "gb": float(spec.get("gb", 1.0)),
+		"tech": spec.get("tech", "2G"), "contract": spec.get("contract", "prepaid"), "active": true, "subs": {},
+		"launched": year, "segment_hint": ""}
+	mk.offers.append(o)
+	state_changed.emit()
+	return o
+
+
+func update_offer(o: Dictionary, spec: Dictionary) -> void:
+	var old_price: float = o["price"]
+	for k in spec:
+		o[k] = spec[k]
+	if float(o["price"]) > old_price * 1.02 and Market.offer_subs(o) > 0.0:
+		o["price_shock"] = clampf((float(o["price"]) / old_price - 1.0) * 0.25, 0.0, 0.12)
+		add_log("Rimodulazione tariffaria '%s': i clienti possono recedere senza penali." % o["name"], "warn")
+	state_changed.emit()
+
+
+# ------------------------------------------------------------------ query
+
+func year_f() -> float:
+	return year + (month - 1) / 12.0 + (day - 1) / 365.0
+
+
+func month_index() -> int:
+	return year * 12 + month - 1
+
+
+func date_string() -> String:
+	return "%02d %s %d" % [day, Defs.MONTHS_IT[month - 1], year]
+
+
+func player_subs() -> float:
+	var t := 0.0
+	for mk in entered_markets():
+		t += mk.op_subs("player")
+	return t
+
+
+func site_by_id(id: int) -> Dictionary:
+	for s in sites:
+		if s["id"] == id:
+			return s
+	return {}
+
+
+func site_at(gx: int, gy: int) -> Dictionary:
+	for s in sites:
+		if s["gx"] == gx and s["gy"] == gy:
+			return s
+	return {}
+
+
+func sites_in(cid: int) -> Array:
+	return sites.filter(func(s): return s["cid"] == cid)
+
+
+# ------------------------------------------------------------------ rete
+
+## "" se si può costruire, altrimenti il motivo.
+func can_build(type: String, gx: int, gy: int) -> String:
+	var cid := geo.country_at(gx, gy)
+	if cid == 0:
+		return "Impossibile costruire in mare o fuori dai confini nazionali"
+	var mk := market(cid)
+	if mk == null or not mk.entered:
+		return "Nessuna licenza di operatore in %s" % geo.country_name(cid)
+	if not site_at(gx, gy).is_empty():
+		return "Cella già occupata da un sito"
+	var cl := geo.clutter(gx, gy)
+	var need: String = Defs.SITE_TYPES[type]["needs"]
+	if need == "urban" and cl < Defs.Clutter.SUBURBAN:
+		return "Serve un'area edificata"
+	if need == "dense" and cl < Defs.Clutter.URBAN:
+		return "Le small cell richiedono area urbana"
+	return ""
+
+
+func site_cost(cid: int, type: String, radios: Array, backhaul: String) -> float:
+	var mk := ensure_market(cid)
+	var c: float = (float(Defs.SITE_TYPES[type]["build_cost"]) + float(Defs.BACKHAUL[backhaul]["cost"])) * mk.cost_level
+	for b in radios:
+		c += float(Defs.TECHS[Network.band_tech(b)]["radio_cost"])
+	return c
+
+
+func permit_days(type: String, gx: int, gy: int) -> int:
+	var base: int = Defs.SITE_TYPES[type]["days"]
+	var cl := geo.clutter(gx, gy)
+	var f := 1.0
+	if cl == Defs.Clutter.DENSE:
+		f = 1.5
+	elif cl == Defs.Clutter.URBAN:
+		f = 1.25
+	return int(base * f * rng.randf_range(0.85, 1.2))
+
+
+func nearest_city(gx: int, gy: int, cc := "") -> Dictionary:
+	var best := {}
+	var bd := 1e12
+	for c in geo.cities:
+		if cc != "" and c["cc"] != cc:
+			continue
+		var dx := absf(c["gx"] - gx)
+		var dy := absf(c["gy"] - gy)
+		if dx > 400 or dy > 400:
+			continue
+		var d := dx * dx + dy * dy
+		if d < bd:
+			bd = d
+			best = c
+	return best
+
+
+func build_site(type: String, gx: int, gy: int, radios: Array, backhaul: String) -> Dictionary:
+	var why := can_build(type, gx, gy)
+	if why != "":
+		add_log(why, "warn")
+		return {}
+	var cid := geo.country_at(gx, gy)
+	var st: Dictionary = Defs.SITE_TYPES[type]
+	radios = radios.slice(0, st["max_radios"])
+	var cost := site_cost(cid, type, radios, backhaul)
+	var city := nearest_city(gx, gy, geo.country_by_id[cid]["iso2"])
+	var nm := String(city.get("n", "XX")).to_upper().replace(" ", "").replace("'", "")
+	var code := "%s%03d" % [nm.substr(0, 3), next_site_id]
+	if not spend(cost, "Costruzione sito %s" % code):
+		return {}
+	assets += cost
+	var days := permit_days(type, gx, gy)
+	var s := {"id": next_site_id, "name": code, "type": type, "gx": gx, "gy": gy, "cid": cid, "height": float(st["height"]),
+		"tx_dbm": float(st["tx_dbm"]), "backhaul": backhaul, "build_left": days, "build_total": days, "radios": [],
+		"demand": {}, "capacity": {}, "util": {}, "subs": 0.0, "max_util": 0.0, "down": 0, "city": city.get("n", "")}
+	for b in radios:
+		s["radios"].append({"band": b, "build_left": 0})
+	next_site_id += 1
+	sites.append(s)
+	net.touch_site(s)
+	add_log("Avviato iter autorizzativo sito %s (%s, %s): attivazione stimata in %d giorni." % [code, st["label"], s["city"], days], "build")
+	state_changed.emit()
+	network_changed.emit()
+	return s
+
+
+func add_radio(site: Dictionary, band: String) -> bool:
+	var st: Dictionary = Defs.SITE_TYPES[site["type"]]
+	if site["radios"].size() >= int(st["max_radios"]):
+		add_log("Sito %s: numero massimo di apparati raggiunto." % site["name"], "warn")
+		return false
+	for r in site["radios"]:
+		if r["band"] == band:
+			return false
+	var cost: float = Defs.TECHS[Network.band_tech(band)]["radio_cost"]
+	if not spend(cost, "Apparato %s su %s" % [band, site["name"]]):
+		return false
+	assets += cost
+	site["radios"].append({"band": band, "build_left": 14 if site["build_left"] <= 0 else 0})
+	net.touch_site(site)
+	add_log("Ordinato apparato %s per il sito %s (installazione 14 giorni)." % [Defs.BANDS[band]["label"], site["name"]], "build")
+	state_changed.emit()
+	return true
+
+
+func remove_radio(site: Dictionary, band: String) -> void:
+	for r in site["radios"]:
+		if r["band"] == band:
+			site["radios"].erase(r)
+			break
+	net.touch_site(site)
+	network_changed.emit()
+	state_changed.emit()
+
+
+func upgrade_backhaul(site: Dictionary) -> void:
+	if site["backhaul"] == "fiber":
+		return
+	var cost: float = float(Defs.BACKHAUL["fiber"]["cost"]) * ensure_market(site["cid"]).cost_level
+	if spend(cost, "Fibra per %s" % site["name"]):
+		assets += cost
+		site["backhaul"] = "fiber"
+		add_log("Sito %s collegato in fibra ottica." % site["name"], "build")
+		state_changed.emit()
+
+
+func set_site_power(site: Dictionary, dbm: float) -> void:
+	site["tx_dbm"] = dbm
+	net.touch_site(site)
+	network_changed.emit()
+	state_changed.emit()
+
+
+func demolish_site(site: Dictionary) -> void:
+	sites.erase(site)
+	net.touch_site(site, true)
+	assets *= 0.99
+	add_log("Sito %s dismesso." % site["name"], "warn")
+	network_changed.emit()
+	state_changed.emit()
+
+
+# ------------------------------------------------------------------ economia
+
+func spend(amount: float, what: String, allow_credit := true) -> bool:
+	if cash >= amount:
+		cash -= amount
+		month_capex += amount
+		return true
+	if allow_credit:
+		var need := amount - cash
+		if debt + need <= credit_limit():
+			debt += need
+			cash = 0.0
+			month_capex += amount
+			add_log("Utilizzata linea di credito per %s: %s." % [what, Defs.fmt_money(need)], "money")
+			return true
+	add_log("Fondi insufficienti per: %s (%s)." % [what, Defs.fmt_money(amount)], "warn")
+	return false
+
+
+func credit_limit() -> float:
+	var ebitda: float = last_pl.get("ebitda", 0.0)
+	var base := float(ERA_CASH.get(start_year, 300e6)) * 0.6
+	return base + maxf(0.0, ebitda) * 12.0 * 2.5 + assets * 0.3
+
+
+func borrow(amount: float) -> bool:
+	if debt + amount > credit_limit():
+		return false
+	debt += amount
+	cash += amount
+	add_log("Finanziamento bancario ottenuto: %s." % Defs.fmt_money(amount), "money")
+	state_changed.emit()
+	return true
+
+
+func repay(amount: float) -> bool:
+	amount = minf(amount, debt)
+	if amount <= 0.0 or cash < amount:
+		return false
+	debt -= amount
+	cash -= amount
+	add_log("Rimborsati %s di debito." % Defs.fmt_money(amount), "money")
+	state_changed.emit()
+	return true
+
+
+# ------------------------------------------------------------------ tempo
+
+func set_speed(s: int) -> void:
+	speed = clampi(s, 0, 3)
+	speed_changed.emit(speed)
+
+
+func _process(delta: float) -> void:
+	if not running or speed == 0:
+		return
+	_acc += delta
+	var spd: float = SPEED_SEC_PER_DAY[speed]
+	var steps := 0
+	while _acc >= spd and steps < 4:
+		_acc -= spd
+		advance_day()
+		steps += 1
+	if steps >= 4:
+		_acc = 0.0
+
+
+func advance_day() -> void:
+	for s in sites:
+		var changed := false
+		if s["build_left"] > 0:
+			s["build_left"] -= 1
+			if s["build_left"] == 0:
+				changed = true
+				add_log("Sito %s on air (%s)." % [s["name"], s["city"]], "ok")
+		if s.get("down", 0) > 0:
+			s["down"] -= 1
+			if s["down"] == 0:
+				changed = true
+				add_log("Sito %s ripristinato." % s["name"], "ok")
+		for r in s["radios"]:
+			if r["build_left"] > 0:
+				r["build_left"] -= 1
+				if r["build_left"] == 0 and s["build_left"] <= 0:
+					changed = true
+					add_log("Apparato %s attivo su %s." % [Defs.BANDS[r["band"]]["label"], s["name"]], "ok")
+		if changed:
+			net.touch_site(s)
+			network_changed.emit()
+	day += 1
+	if day > DAYS_IN_MONTH[month - 1]:
+		day = 1
+		month += 1
+		if month > 12:
+			month = 1
+			year += 1
+			_new_year()
+		_month_tick()
+	day_passed.emit()
+
+
+func _new_year() -> void:
+	for mk in markets.values():
+		for b in Defs.BANDS:
+			var bd: Dictionary = Defs.BANDS[b]
+			if mk.band_year(b) != year:
+				continue
+			if bd.has("refarm"):
+				if mk.entered:
+					add_log("%s: autorizzato il refarming, %s utilizzabile su spettro %s." % [mk.name, bd["label"], bd["refarm"]], "spectrum")
+				continue
+			if not mk.bands_released.has(b):
+				mk.bands_released[b] = true
+				mk.auctions[b] = month_index() + 4
+				if mk.entered:
+					add_log("%s — ASTA: messi a gara %d blocchi in banda %s. Chiusura tra 4 mesi." % [mk.name, bd["blocks"], bd["label"]], "spectrum")
+		for t in Defs.TECHS:
+			if int(round(mk.tech_year(t))) == year and mk.entered:
+				add_log("%s: tecnologia %s (%s) autorizzata." % [mk.name, Defs.TECHS[t]["name"], Defs.TECHS[t]["long"]], "tech")
+		mk.refresh_competitor_offers(year_f())
+
+
+func _month_tick() -> void:
+	var tot := {}
+	for mk in markets.values():
+		for b in mk.auctions.keys():
+			if month_index() >= int(mk.auctions[b]):
+				mk.allocate_competitors(b, false, year)
+				mk.auctions.erase(b)
+				if mk.entered:
+					add_log("%s: asta %s chiusa. Blocchi residui: %d." % [mk.name, Defs.BANDS[b]["label"], mk.blocks_free(b)], "spectrum")
+		if not mk.entered:
+			continue
+		_compute_loads(mk)
+		var mres := Market.step_month(mk)
+		var pl := _finance_country(mk, mres)
+		for k in pl:
+			tot[k] = float(tot.get(k, 0.0)) + float(pl[k])
+		mk.competitors_ai(rng)
+		if month % 6 == 1:
+			mk.refresh_competitor_offers(year_f())
+		mk.history.append({"y": year, "m": month, "subs": mk.op_subs("player"), "share": mk.market_share("player"),
+			"revenue": pl["revenue"], "ebitda": pl["ebitda"], "cov": net.country_cov_upto(mk.cid, 3), "quality": net.country_quality(mk.cid),
+			"shares": _comp_shares(mk)})
+	_company_finance(tot)
+	_random_events()
+	_record_history()
+	month_capex = 0.0
+	month_passed.emit()
+	state_changed.emit()
+	network_changed.emit()
+
+
+func _comp_shares(mk: CountryMarket) -> Dictionary:
+	var d := {}
+	for c in mk.competitors:
+		d[c["id"]] = mk.market_share(c["id"])
+	return d
+
+
+func _compute_loads(mk: CountryMarket) -> void:
+	var sg := [0.0, 0.0, 0.0, 0.0]
+	var gb_acc := [0.0, 0.0, 0.0, 0.0]
+	var need := mk.data_demand_gb(year_f())
+	for o in mk.player_offers():
+		var g := Market.offer_gen(o)
+		var n := Market.offer_subs(o)
+		sg[g] += n
+		var gb: float = o["gb"] if o["gb"] >= 0.0 else need * 2.5
+		gb_acc[g] += n * minf(minf(gb, need * 1.3), Market.TECH_GB_CAP[o["tech"]])
+	var mbps := [0.0, 0.0, 0.0, 0.0]
+	for g in 4:
+		var avg_gb: float = 0.0 if sg[g] <= 0.0 else gb_acc[g] / sg[g]
+		# voce: 25 mErl in ora di punta * 12,2 kbps (x2 overhead); dati: 12% del traffico giornaliero nell'ora di punta
+		mbps[g] = 0.025 * 0.0122 * 2.0 + avg_gb * 8000.0 / 30.0 * 0.12 / 3600.0
+	net.compute_loads(mk.cid, sg, mbps)
+
+
+func _finance_country(mk: CountryMarket, mres: Dictionary) -> Dictionary:
+	var subs := mk.op_subs("player")
+	var rev := 0.0
+	var pre := 0.0
+	var post := 0.0
+	for o in mk.player_offers():
+		rev += Market.offer_subs(o) * float(o["price"])
+		var ga: float = mres["gross_adds"].get(o["id"], 0.0)
+		if o["contract"] == "prepaid":
+			pre += ga
+		else:
+			post += ga
+	var pl_ := mk.price_level
+	var cl := mk.cost_level
+	var ic_in := subs * 1.1 * pl_
+	var site_opex := 0.0
+	var n_sites := 0
+	for s in sites:
+		if s["cid"] != mk.cid:
+			continue
+		n_sites += 1
+		var st: Dictionary = Defs.SITE_TYPES[s["type"]]
+		if s["build_left"] > 0:
+			site_opex += float(st["rent"]) * 0.5 * cl
+			continue
+		site_opex += (float(st["rent"]) + float(st["power"]) * (0.6 + 0.4 * clampf(float(s.get("max_util", 0.0)), 0.0, 1.0))) * cl
+		site_opex += float(Defs.BACKHAUL[s["backhaul"]]["opex"]) * cl
+		for r in s["radios"]:
+			site_opex += float(Defs.TECHS[Network.band_tech(r["band"])]["radio_opex"]) * cl
+	var spectrum_fee := 0.0
+	for b in mk.holdings["player"]:
+		spectrum_fee += float(mk.holdings["player"][b]) * mk.band_price(b, float(mk.band_year(b))) * 0.004 / 12.0
+	var ic_out := subs * 1.5 * pl_
+	var care := subs * 0.85 * cl
+	var cac := (pre * 22.0 + post * 95.0) * pl_
+	var staff := (90000.0 + n_sites * 420.0 + subs * 0.32) * cl
+	var mkt := mk.marketing_budget
+	var opex := site_opex + spectrum_fee + ic_out + care + cac + staff + mkt
+	var revenue := rev + ic_in
+	var mkt_scale := maxf(1e6 * pl_ * clampf(mk.total_pop / 30e6, 0.15, 5.0), 1.0)
+	mk.awareness = clampf(mk.awareness + (mkt / mkt_scale) * 0.035 * (1.0 - mk.awareness) - 0.004 * mk.awareness + net.country_cov_upto(mk.cid, 3) * 0.002, 0.0, 0.97)
+	mk.last_pl = {"revenue": revenue, "rev_services": rev, "ic_in": ic_in, "site_opex": site_opex, "spectrum_fee": spectrum_fee,
+		"ic_out": ic_out, "care": care, "cac": cac, "staff": staff, "marketing": mkt, "opex": opex, "ebitda": revenue - opex,
+		"gross_adds": pre + post, "subs": subs, "arpu": 0.0 if subs <= 0.0 else rev / subs}
+	return mk.last_pl
+
+
+func _company_finance(tot: Dictionary) -> void:
+	var hq := 150000.0 + 60000.0 * maxf(entered_markets().size() - 1, 0)
+	var revenue: float = tot.get("revenue", 0.0)
+	var opex: float = float(tot.get("opex", 0.0)) + hq
+	var ebitda := revenue - opex
+	var dep := assets * 0.0085
+	assets -= dep
+	var interest := debt * interest_rate / 12.0
+	var ebt := ebitda - dep - interest
+	var tax := maxf(0.0, ebt) * 0.24
+	var net_income := ebt - tax
+	cash += ebitda - interest - tax
+	if cash < 0.0:
+		var need := -cash
+		if debt + need <= credit_limit():
+			debt += need
+			cash = 0.0
+			add_log("Cassa negativa coperta con la linea di credito (%s)." % Defs.fmt_money(need), "money")
+			distress_months = 0
+		else:
+			distress_months += 1
+			add_log("ATTENZIONE: insolvenza! Mesi di tolleranza rimasti: %d." % (4 - distress_months), "danger")
+			if distress_months >= 4:
+				running = false
+				game_over.emit("Fallimento: la società non è più in grado di onorare i debiti.")
+	else:
+		distress_months = 0
+	last_pl = tot.duplicate()
+	last_pl.merge({"revenue": revenue, "opex": opex, "hq": hq, "ebitda": ebitda, "dep": dep, "interest": interest, "tax": tax,
+		"net_income": net_income, "capex": month_capex}, true)
+
+
+func _random_events() -> void:
+	var built := []
+	for s in sites:
+		if s["build_left"] <= 0 and s.get("down", 0) == 0:
+			built.append(s)
+	if built.size() > 0 and rng.randf() < clampf(0.05 + built.size() * 0.004, 0.0, 0.6):
+		var s: Dictionary = built[rng.randi() % built.size()]
+		var kinds := [["Fulmine su %s: apparati danneggiati, fuori servizio %d giorni.", 6], ["Furto di cavi in rame al sito %s: fuori servizio %d giorni.", 4],
+			["Guasto all'alimentazione del sito %s: fuori servizio %d giorni.", 2], ["Vandalismo al sito %s: fuori servizio %d giorni.", 3]]
+		var k: Array = kinds[rng.randi() % kinds.size()]
+		var d: int = int(k[1]) + rng.randi() % 5
+		s["down"] = d
+		cash -= (8000.0 + rng.randf() * 12000.0) * ensure_market(s["cid"]).cost_level
+		add_log(k[0] % [s["name"], d], "danger")
+		net.touch_site(s)
+
+
+func _record_history() -> void:
+	history.append({"y": year, "m": month, "cash": cash, "debt": debt, "subs": player_subs(),
+		"revenue": last_pl.get("revenue", 0.0), "ebitda": last_pl.get("ebitda", 0.0), "net": last_pl.get("net_income", 0.0),
+		"capex": last_pl.get("capex", 0.0)})
+
+
+func add_log(text: String, kind := "info") -> void:
+	var e := {"date": date_string(), "text": text, "kind": kind}
+	logs.push_front(e)
+	if logs.size() > 400:
+		logs.pop_back()
+	log_added.emit(e)
+
+
+# ------------------------------------------------------------------ salvataggio
+
+func save_game() -> bool:
+	var mks := {}
+	for cid in markets:
+		mks[str(cid)] = markets[cid].to_dict()
+	var data := {"version": 2, "company": {"name": company["name"], "short": company["short"], "color": (company["color"] as Color).to_html()},
+		"seed": seed_value, "start_year": start_year, "year": year, "month": month, "day": day, "cash": cash, "debt": debt,
+		"assets": assets, "home_cid": home_cid, "sites": sites, "next_site_id": next_site_id, "next_offer_id": _next_offer_id,
+		"markets": mks, "history": history, "logs": logs.slice(0, 100), "last_pl": last_pl}
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(JSON.stringify(data))
+	add_log("Partita salvata.", "info")
+	return true
+
+
+func has_save() -> bool:
+	return FileAccess.file_exists(SAVE_PATH)
+
+
+func load_game() -> bool:
+	if not has_save():
+		return false
+	var data = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	if typeof(data) != TYPE_DICTIONARY or int(data.get("version", 0)) != 2:
+		return false
+	ensure_geo()
+	company = {"name": data["company"]["name"], "short": data["company"]["short"], "color": Color(data["company"]["color"])}
+	seed_value = int(data["seed"])
+	start_year = int(data["start_year"]); year = int(data["year"]); month = int(data["month"]); day = int(data["day"])
+	cash = data["cash"]; debt = data["debt"]; assets = data["assets"]
+	home_cid = int(data["home_cid"])
+	sites.clear()
+	for s in data["sites"]:
+		for k in ["id", "gx", "gy", "cid", "build_left", "build_total", "down"]:
+			s[k] = int(s.get(k, 0))
+		for r in s["radios"]:
+			r["build_left"] = int(r["build_left"])
+		sites.append(s)
+	next_site_id = int(data["next_site_id"])
+	markets.clear()
+	for k in data["markets"]:
+		var cid := int(k)
+		var mk := CountryMarket.new()
+		mk.from_dict(geo.country_by_id[cid], data["markets"][k], seed_value)
+		markets[cid] = mk
+	_next_offer_id = int(data["next_offer_id"])
+	history = data["history"]
+	logs = data["logs"]
+	last_pl = data["last_pl"]
+	rng.seed = seed_value * 7 + month_index()
+	speed = 0
+	_make_net()
+	net.rebuild_all()
+	for mk in entered_markets():
+		_compute_loads(mk)
+	running = true
+	add_log("Partita caricata.", "info")
+	game_started.emit()
+	state_changed.emit()
+	network_changed.emit()
+	return true

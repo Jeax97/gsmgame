@@ -1,0 +1,99 @@
+extends Control
+## Pannello rete: KPI tecnici e registro dei siti.
+
+var screen
+var _v: VBoxContainer
+
+
+func _ready() -> void:
+	_v = UI.page(self)
+
+
+func refresh() -> void:
+	UI.clear(_v)
+	var cid: int = screen.cid
+	var mk: CountryMarket = Game.ensure_market(cid)
+	var net := Game.net
+	var mine := Game.sites_in(cid)
+	UI.header(_v, "Rete radio — %s" % mk.name, "Indicatori di rete nell'ora di punta e registro dei siti")
+	var on := 0
+	var building := 0
+	var down := 0
+	for s in mine:
+		if s["build_left"] > 0:
+			building += 1
+		elif s.get("down", 0) > 0:
+			down += 1
+		else:
+			on += 1
+	var g := GridContainer.new()
+	g.columns = 4
+	g.add_theme_constant_override("h_separation", 12)
+	g.add_theme_constant_override("v_separation", 12)
+	_v.add_child(g)
+	var q := net.country_quality(cid)
+	var cards := [
+		["Siti in esercizio", str(on), "%d in costruzione · %d guasti" % [building, down], UI.TEXT],
+		["Qualità percepita", Defs.fmt_pct(q, 0), "indice di soddisfazione rete", UI.GREEN if q > 0.8 else (UI.AMBER if q > 0.6 else UI.RED)],
+		["Throughput medio", "%.2f Mbps" % net.country_kpi(cid, "tput"), "per utente attivo, ora di punta", UI.ACCENT],
+		["Tasso di caduta", Defs.fmt_pct(net.country_kpi(cid, "drop"), 2), "drop call rate", UI.TEXT],
+		["Capacità totale", "%s Mbps" % Defs.fmt_int(net.country_kpi(cid, "capacity")), "somma delle celle", UI.TEXT],
+		["Traffico ora di punta", "%s Mbps" % Defs.fmt_int(net.country_kpi(cid, "demand")), "domanda offerta alla rete", UI.TEXT],
+		["Siti congestionati", str(int(net.country_kpi(cid, "congested"))), "utilizzo > 90%", UI.RED if net.country_kpi(cid, "congested") > 0 else UI.TEXT],
+		["Area coperta (4G)", "%s km²" % Defs.fmt_int(net.country_area_km2(cid, "4G")), "2G: %s km²" % Defs.fmt_int(net.country_area_km2(cid, "2G")), UI.TEXT],
+	]
+	for c in cards:
+		var k := UI.kpi(c[0], c[1], c[2], c[3])
+		k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		g.add_child(k)
+	# copertura per tecnologia
+	var cp := UI.panel(UI.PANEL2, 14)
+	_v.add_child(cp)
+	var cv := UI.vbox(8)
+	cp.add_child(cv)
+	cv.add_child(UI.caption("Copertura della popolazione per tecnologia"))
+	for t in Defs.GEN_ORDER:
+		var h := UI.hbox(10)
+		var tl := UI.label("%s  %s" % [t, Defs.TECHS[t]["name"]], 13, Defs.TECHS[t]["color"], UI.font_semibold)
+		tl.custom_minimum_size = Vector2(110, 0)
+		h.add_child(tl)
+		for pair in [["outdoor", false], ["indoor", true]]:
+			var val := net.country_cov(cid, t, pair[1])
+			var bar := ProgressBar.new()
+			bar.max_value = 1.0
+			bar.value = val
+			bar.show_percentage = false
+			bar.custom_minimum_size = Vector2(260, 12)
+			bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			bar.add_theme_stylebox_override("background", UI.sb(Color("#0f151d"), Color(0, 0, 0, 0), 0, 3, 0))
+			var fc: Color = Defs.TECHS[t]["color"]
+			bar.add_theme_stylebox_override("fill", UI.sb(fc if not pair[1] else fc.darkened(0.3), Color(0, 0, 0, 0), 0, 3, 0))
+			h.add_child(bar)
+			h.add_child(UI.mono("%s %s" % [pair[0], Defs.fmt_pct(val, 1)], 12, UI.DIM))
+		cv.add_child(h)
+	# tabella siti
+	var tp := UI.panel(UI.PANEL2, 14)
+	_v.add_child(tp)
+	var tv := UI.vbox(4)
+	tp.add_child(tv)
+	tv.add_child(UI.caption("Registro siti (%d)" % mine.size()))
+	var w := [130, 120, 110, 220, 90, 110, 110]
+	tv.add_child(UI.table_row(["Sito", "Tipo", "Stato", "Apparati", "Utenti", "Carico max", "Backhaul"], w, true))
+	tv.add_child(UI.hsep())
+	var sorted := mine.duplicate()
+	sorted.sort_custom(func(a, b): return float(a.get("max_util", 0.0)) > float(b.get("max_util", 0.0)))
+	for s in sorted.slice(0, 200):
+		var state := "on air"
+		var sc := UI.GREEN
+		if s["build_left"] > 0:
+			state = "%d gg" % s["build_left"]
+			sc = UI.AMBER
+		elif s.get("down", 0) > 0:
+			state = "guasto"
+			sc = UI.RED
+		var bands := ", ".join(s["radios"].map(func(r): return String(r["band"])))
+		var u: float = s.get("max_util", 0.0)
+		tv.add_child(UI.table_row([s["name"], Defs.SITE_TYPES[s["type"]]["label"], state, bands, Defs.fmt_int(s.get("subs", 0.0)), Defs.fmt_pct(u, 0), Defs.BACKHAUL[s["backhaul"]]["label"]],
+			w, false, [null, null, sc, null, null, UI.util_color(u), null]))
+	if mine.is_empty():
+		tv.add_child(UI.label("Nessun sito. Usa la Mappa per costruire il primo traliccio.", 13, UI.FAINT))
