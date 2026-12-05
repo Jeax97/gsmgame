@@ -383,6 +383,120 @@ func upgrade_backhaul(site: Dictionary) -> void:
 		state_changed.emit()
 
 
+## Costo di un'unità di capacità (TRX/portante) per una banda in un paese.
+func unit_cost(cid: int, band: String) -> float:
+	return float(Defs.CAPACITY[Network.band_tech(band)]["cost"]) * ensure_market(cid).cost_level
+
+
+## Limite di unità per settore per un apparato, dato lo spettro posseduto.
+func unit_limit(site: Dictionary, band: String) -> int:
+	var h: Dictionary = markets[site["cid"]].holdings["player"] if markets.has(site["cid"]) else {}
+	return Network.max_units(band, Network.band_bw(h, band))
+
+
+## Aggiunge n TRX/portanti a un apparato. Ritorna il numero effettivamente aggiunto.
+func add_units(site: Dictionary, band: String, n := 1, quiet := false) -> int:
+	for r in site["radios"]:
+		if r["band"] != band:
+			continue
+		var cur := Network.radio_units(r)
+		var lim := unit_limit(site, band)
+		n = mini(n, lim - cur)
+		if n <= 0:
+			if not quiet:
+				add_log("Sito %s: %s al massimo consentito dallo spettro (%d per settore)." % [site["name"], Defs.CAPACITY[Network.band_tech(band)]["units"], lim], "warn")
+			return 0
+		var cost := unit_cost(site["cid"], band) * n * Network.site_sectors(site) / 3.0
+		if not spend(cost, "Capacità %s su %s" % [band, site["name"]]):
+			return 0
+		assets += cost
+		r["units"] = cur + n
+		if not quiet:
+			var t := Network.band_tech(band)
+			add_log("Sito %s: %s portato a %d %s per settore." % [site["name"], Defs.BANDS[band]["label"], cur + n, Defs.CAPACITY[t]["units"]], "build")
+			state_changed.emit()
+		return n
+	return 0
+
+
+func can_split(site: Dictionary) -> bool:
+	return site["type"] != "small" and Network.site_sectors(site) < int(Defs.SECTOR_SPLIT["to"])
+
+
+## Sectorizzazione: da 3 a 6 settori (più capacità, stessa copertura).
+func split_sectors(site: Dictionary) -> bool:
+	if not can_split(site):
+		return false
+	var cost := float(Defs.SECTOR_SPLIT["cost"]) * ensure_market(site["cid"]).cost_level
+	for r in site["radios"]:
+		cost += unit_cost(site["cid"], r["band"]) * Network.radio_units(r)
+	if not spend(cost, "Sectorizzazione %s" % site["name"]):
+		return false
+	assets += cost
+	site["sectors"] = int(Defs.SECTOR_SPLIT["to"])
+	add_log("Sito %s: antenne sostituite, ora %d settori (+70%% capacità circa)." % [site["name"], site["sectors"]], "build")
+	state_changed.emit()
+	return true
+
+
+## Stima delle unità necessarie a portare un apparato sotto la soglia di carico.
+func units_needed(site: Dictionary, r: Dictionary, target := 0.75) -> int:
+	var t := Network.band_tech(r["band"])
+	var dem: float = site["demand"].get(t, 0.0)
+	if dem <= 0.0:
+		return Network.radio_units(r)
+	var h: Dictionary = markets[site["cid"]].holdings["player"]
+	var bw := Network.band_bw(h, r["band"])
+	var lim := Network.max_units(r["band"], bw)
+	# la domanda della tecnologia si ripartisce sugli apparati della stessa tecnologia
+	var cap_t: float = site["capacity"].get(t, 0.0)
+	var own := Network.radio_capacity(site, r, bw)
+	var others := cap_t - own
+	var probe := r.duplicate()
+	for u in range(Network.radio_units(r), lim + 1):
+		probe["units"] = u
+		if (others + Network.radio_capacity(site, probe, bw)) * target >= dem:
+			return u
+	return lim
+
+
+## Piano di potenziamento della capacità per i siti carichi di un paese: [{site, band, add}], costo.
+func capacity_plan(cid: int, threshold := 0.85) -> Dictionary:
+	var plan: Array = []
+	var cost := 0.0
+	for s in sites:
+		if s["cid"] != cid or s["build_left"] > 0 or float(s.get("max_util", 0.0)) < threshold:
+			continue
+		for r in s["radios"]:
+			if not net.radio_active(s, r):
+				continue
+			var t := Network.band_tech(r["band"])
+			if float(s["util"].get(t, 0.0)) < threshold:
+				continue
+			var need := units_needed(s, r) - Network.radio_units(r)
+			if need > 0:
+				plan.append({"site": s, "band": r["band"], "add": need})
+				cost += unit_cost(cid, r["band"]) * need * Network.site_sectors(s) / 3.0
+	return {"items": plan, "cost": cost}
+
+
+## Esegue il piano di capacità (fino a esaurimento fondi).
+func apply_capacity_plan(cid: int) -> int:
+	var p := capacity_plan(cid)
+	var n := 0
+	var units := 0
+	for it in p["items"]:
+		var a := add_units(it["site"], it["band"], it["add"], true)
+		if a > 0:
+			n += 1
+			units += a
+	if n > 0:
+		add_log("Potenziamento capacità: %d unità radio aggiunte su %d apparati." % [units, n], "build")
+		_compute_loads(ensure_market(cid))
+		state_changed.emit()
+	return n
+
+
 func set_site_power(site: Dictionary, dbm: float) -> void:
 	site["tx_dbm"] = dbm
 	net.touch_site(site)
@@ -625,7 +739,9 @@ func _finance_country(mk: CountryMarket, mres: Dictionary) -> Dictionary:
 		site_opex += (float(st["rent"]) + float(st["power"]) * (0.6 + 0.4 * clampf(float(s.get("max_util", 0.0)), 0.0, 1.0))) * cl
 		site_opex += float(Defs.BACKHAUL[s["backhaul"]]["opex"]) * cl
 		for r in s["radios"]:
-			site_opex += float(Defs.TECHS[Network.band_tech(r["band"])]["radio_opex"]) * cl
+			var t := Network.band_tech(r["band"])
+			var extra := maxi(Network.radio_units(r) - int(Defs.CAPACITY[t]["base"]), 0)
+			site_opex += (float(Defs.TECHS[t]["radio_opex"]) + extra * float(Defs.CAPACITY[t]["opex"])) * cl * Network.site_sectors(s) / 3.0
 	var spectrum_fee := 0.0
 	for b in mk.holdings["player"]:
 		spectrum_fee += float(mk.holdings["player"][b]) * mk.band_price(b, float(mk.band_year(b))) * 0.004 / 12.0
@@ -718,7 +834,7 @@ func _advisor() -> void:
 		if hot.size() > 0:
 			hot.sort_custom(func(a, b): return float(a["max_util"]) > float(b["max_util"]))
 			var ex := ", ".join(hot.slice(0, 3).map(func(x): return "%s %s (%s)" % [x["name"], x["city"], Defs.fmt_pct(x["max_util"], 0)]))
-			_advise("hot%d" % mk.cid, 4, "%s: %d siti saturi all'ora di punta, es. %s. Le chiamate cadono e i clienti se ne vanno: aggiungi siti su tetto o small cell vicini, oppure più spettro." % [mk.name, hot.size(), ex], "warn")
+			_advise("hot%d" % mk.cid, 4, "%s: %d siti saturi all'ora di punta, es. %s. Le chiamate cadono e i clienti se ne vanno: aggiungi TRX/portanti (Rete → Potenzia capacità), sectorizza i siti o costruisci siti vicini." % [mk.name, hot.size(), ex], "warn")
 		# competitività delle offerte
 		var yf := year_f()
 		for seg in Defs.SEGMENTS:
@@ -796,8 +912,12 @@ func load_game() -> bool:
 	for s in data["sites"]:
 		for k in ["id", "gx", "gy", "cid", "build_left", "build_total", "down"]:
 			s[k] = int(s.get(k, 0))
+		if s.has("sectors"):
+			s["sectors"] = int(s["sectors"])
 		for r in s["radios"]:
 			r["build_left"] = int(r["build_left"])
+			if r.has("units"):
+				r["units"] = int(r["units"])
 		sites.append(s)
 	next_site_id = int(data["next_site_id"])
 	markets.clear()

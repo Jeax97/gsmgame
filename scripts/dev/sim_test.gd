@@ -25,9 +25,15 @@ func _ready() -> void:
 				Game.build_site("macro", int(c["gx"]), int(c["gy"]), ["GSM900", "DCS1800"], "mw")
 		if Game.day == 15 and Game.year >= 1997 and Game.month % 3 == 0:
 			# giocatore "competente": capacità dove serve, nuove città ogni trimestre
+			Game.apply_capacity_plan(it)
 			var hot := 0
 			for st in Game.sites.duplicate():
-				if float(st.get("max_util", 0.0)) > 0.9 and st["type"] == "macro" and hot < 25:
+				if float(st.get("max_util", 0.0)) > 1.0 and Game.can_split(st) and hot < 10:
+					Game.split_sectors(st)
+					hot += 1
+			hot = 0
+			for st in Game.sites.duplicate():
+				if float(st.get("max_util", 0.0)) > 1.3 and st["type"] == "macro" and hot < 10:
 					var off: Vector2i = [Vector2i(3, 2), Vector2i(-3, -2), Vector2i(2, -3)][hot % 3]
 					if Game.build_site("rooftop", int(st["gx"]) + off.x, int(st["gy"]) + off.y, ["DCS1800"], "mw").size() > 0:
 						hot += 1

@@ -435,7 +435,19 @@ func _site_inspector(s: Dictionary) -> void:
 	_row(_inspector, "Quota terreno", "%d m s.l.m." % int(Game.geo.elev(s["gx"], s["gy"])))
 	_row(_inspector, "Altezza antenne", "%d m" % int(s["height"]))
 	_row(_inspector, "Potenza TX / EIRP", "%.0f dBm / %.1f dBm" % [s["tx_dbm"], Network.eirp_for(s) - Propagation.CABLE_LOSS])
-	_row(_inspector, "Settori", str(st["sectors"]))
+	var sech := UI.hbox(6)
+	sech.add_child(UI.label("Settori", 12, UI.DIM))
+	sech.add_child(UI.spacer())
+	sech.add_child(UI.mono(str(Network.site_sectors(s)), 12))
+	if Game.can_split(s):
+		var spc := float(Defs.SECTOR_SPLIT["cost"]) * Game.ensure_market(s["cid"]).cost_level
+		for r0 in s["radios"]:
+			spc += Game.unit_cost(s["cid"], r0["band"]) * Network.radio_units(r0)
+		var spb := UI.button("Sectorizza a 6", func(): Game.split_sectors(s); _refresh_inspector(),
+			"Sostituisce le antenne con 6 settori più stretti: circa +70%% di capacità, stessa copertura. Costo %s" % Defs.fmt_money(spc))
+		spb.custom_minimum_size = Vector2(0, 22)
+		sech.add_child(spb)
+	_inspector.add_child(sech)
 	_row(_inspector, "Backhaul", "%s (%s Mbps)" % [Defs.BACKHAUL[s["backhaul"]]["label"], Defs.fmt_int(Defs.BACKHAUL[s["backhaul"]]["cap_mbps"])])
 	if s["build_left"] > 0:
 		var pb := ProgressBar.new()
@@ -456,11 +468,19 @@ func _site_inspector(s: Dictionary) -> void:
 		h.add_child(UI.label(t, 12, Defs.TECHS[t]["color"], UI.font_semibold))
 		h.add_child(UI.label(Defs.BANDS[b]["label"], 12))
 		h.add_child(UI.spacer())
+		var cu := Network.radio_units(r)
+		var lim := Game.unit_limit(s, b)
+		h.add_child(UI.mono("%d/%d %s" % [cu, lim, Defs.CAPACITY[t]["unit"] if t == "2G" else "port."], 11, UI.DIM))
+		if cu < lim:
+			var plus := UI.button("+", func(): Game.add_units(s, b, 1); _refresh_inspector(),
+				"Aggiungi 1 %s per settore (%s)" % [Defs.CAPACITY[t]["unit"], Defs.fmt_money(Game.unit_cost(s["cid"], b) * Network.site_sectors(s) / 3.0)])
+			plus.custom_minimum_size = Vector2(24, 22)
+			h.add_child(plus)
 		if r["build_left"] > 0:
 			h.add_child(UI.mono("install. %dg" % r["build_left"], 11, UI.AMBER))
 		elif s["util"].has(t):
 			var u: float = s["util"][t]
-			h.add_child(UI.mono("carico %s" % Defs.fmt_pct(u, 0), 11, UI.util_color(u)))
+			h.add_child(UI.mono("%s" % Defs.fmt_pct(u, 0), 11, UI.util_color(u)))
 		var rm := UI.button("✕", func(): Game.remove_radio(s, b), "Rimuovi apparato")
 		rm.custom_minimum_size = Vector2(26, 22)
 		h.add_child(rm)
@@ -489,7 +509,10 @@ func _site_inspector(s: Dictionary) -> void:
 		_inspector.add_child(UI.caption("Traffico (ultimo mese)"))
 		_row(_inspector, "Utenti serviti", Defs.fmt_int(s["subs"]))
 		for t in s["demand"]:
-			_row(_inspector, "%s domanda / capacità" % t, "%.1f / %.1f Mbps" % [s["demand"][t], s["capacity"].get(t, 0.0)], UI.util_color(s["util"].get(t, 0.0)))
+			if t == "2G":
+				_row(_inspector, "2G traffico / capacità", "%.1f / %.1f Erl" % [s["demand"][t] / Defs.MBPS_PER_ERL, s["capacity"].get(t, 0.0) / Defs.MBPS_PER_ERL], UI.util_color(s["util"].get(t, 0.0)))
+			else:
+				_row(_inspector, "%s domanda / capacità" % t, "%.1f / %.1f Mbps" % [s["demand"][t], s["capacity"].get(t, 0.0)], UI.util_color(s["util"].get(t, 0.0)))
 	_inspector.add_child(UI.hsep())
 	var ph := UI.hbox(6)
 	ph.add_child(UI.label("Potenza TX", 12, UI.DIM))

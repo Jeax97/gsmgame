@@ -47,6 +47,23 @@ const SITE_TYPES := {
 		"days": 30,  "tx_dbm": 33.0, "gain_dbi": 6.0,  "sectors": 1, "max_radios": 2, "needs": "dense"},
 }
 
+## Unità di capacità per tecnologia: TRX GSM (200 kHz, 8 timeslot) o portanti 3G/4G/5G.
+## cost/opex per unità aggiuntiva oltre a quelle incluse nell'apparato (base).
+const CAPACITY := {
+	"2G": {"unit": "TRX", "units": "TRX", "mhz": 0.2, "base": 3, "cost": 6500.0, "opex": 45.0},
+	"3G": {"unit": "portante", "units": "portanti", "mhz": 5.0, "base": 1, "cost": 18000.0, "opex": 120.0},
+	"4G": {"unit": "portante", "units": "portanti", "mhz": 10.0, "base": 1, "cost": 14000.0, "opex": 90.0},
+	"5G": {"unit": "portante", "units": "portanti", "mhz": 100.0, "base": 1, "cost": 22000.0, "opex": 140.0},
+}
+## Riuso di frequenza GSM effettivo (con frequency hopping): portanti per settore = portanti / riuso
+const GSM_REUSE := 4.0
+const GSM_MAX_TRX := 12
+## Sectorizzazione: passaggio da 3 a 6 settori (guadagno ~85% per settore aggiuntivo)
+const SECTOR_SPLIT := {"cost": 45000.0, "days": 20, "to": 6, "eff": 0.85}
+## Traffico voce per abbonato nell'ora di punta (Erlang) e banda equivalente per Erlang (Mbps)
+const ERL_PER_SUB := 0.025
+const MBPS_PER_ERL := 0.0244
+
 const BACKHAUL := {
 	"mw":    {"label": "Ponte radio",  "cost": 25000.0, "opex": 280.0,  "cap_mbps": 400.0},
 	"fiber": {"label": "Fibra ottica", "cost": 90000.0, "opex": 650.0,  "cap_mbps": 10000.0},
@@ -91,6 +108,43 @@ static func data_demand_gb(year_f: float) -> float:
 ## Minuti voce medi mensili per utente.
 static func voice_demand_min(year_f: float) -> float:
 	return clampf(60.0 + (year_f - 1995.0) * 9.0, 60.0, 320.0)
+
+
+static var _erl_cache: Array = []
+
+## Traffico offerto (Erlang) sostenibile da n canali con probabilità di blocco gos (Erlang B).
+static func erlang_capacity(n: int, gos := 0.02) -> float:
+	if n <= 0:
+		return 0.0
+	if gos == 0.02 and n < _erl_cache.size():
+		return _erl_cache[n]
+	if gos == 0.02 and _erl_cache.is_empty():
+		for k in 161:
+			_erl_cache.append(_erlang_solve(k, 0.02))
+		if n < _erl_cache.size():
+			return _erl_cache[n]
+	return _erlang_solve(n, gos)
+
+
+static func erlang_b(n: int, a: float) -> float:
+	var b := 1.0
+	for k in range(1, n + 1):
+		b = a * b / (k + a * b)
+	return b
+
+
+static func _erlang_solve(n: int, gos: float) -> float:
+	if n <= 0:
+		return 0.0
+	var lo := 0.0
+	var hi := float(n) * 1.5 + 10.0
+	for i in 50:
+		var mid := (lo + hi) * 0.5
+		if erlang_b(n, mid) > gos:
+			hi = mid
+		else:
+			lo = mid
+	return lo
 
 
 static func tech_available(tech: String, year: int) -> bool:

@@ -46,6 +46,30 @@ func refresh() -> void:
 		var k := UI.kpi(c[0], c[1], c[2], c[3])
 		k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		g.add_child(k)
+	# potenziamento capacità
+	var plan := Game.capacity_plan(cid)
+	var pp := UI.panel(UI.PANEL2, 14)
+	_v.add_child(pp)
+	var ph := UI.hbox(12)
+	pp.add_child(ph)
+	var pv := UI.vbox(2)
+	pv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pv.add_child(UI.caption("Pianificazione capacità"))
+	if plan["items"].is_empty():
+		pv.add_child(UI.label("Nessun apparato oltre l'85% di carico che possa essere potenziato con TRX o portanti aggiuntivi.", 13, UI.DIM))
+	else:
+		var nsites := {}
+		var nunits := 0
+		for it in plan["items"]:
+			nsites[it["site"]["id"]] = true
+			nunits += int(it["add"])
+		pv.add_child(UI.label("%d siti carichi: servono %d TRX/portanti aggiuntivi per scendere sotto il 75%% di carico. Costo stimato %s." % [nsites.size(), nunits, Defs.fmt_money(plan["cost"])], 13))
+		pv.add_child(UI.label("Dove lo spettro non basta, sectorizza il sito (6 settori) o costruisci siti vicini.", 12, UI.FAINT))
+	ph.add_child(pv)
+	if not plan["items"].is_empty():
+		var bt := UI.accent_button("Potenzia capacità", func(): Game.apply_capacity_plan(cid))
+		bt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ph.add_child(bt)
 	# copertura per tecnologia
 	var cp := UI.panel(UI.PANEL2, 14)
 	_v.add_child(cp)
@@ -91,7 +115,7 @@ func refresh() -> void:
 		elif s.get("down", 0) > 0:
 			state = "guasto"
 			sc = UI.RED
-		var bands := ", ".join(s["radios"].map(func(r): return String(r["band"])))
+		var bands := ", ".join(s["radios"].map(func(r): return "%s×%d" % [String(r["band"]), Network.radio_units(r)]))
 		var u: float = s.get("max_util", 0.0)
 		tv.add_child(UI.table_row([s["name"], Defs.SITE_TYPES[s["type"]]["label"], state, bands, Defs.fmt_int(s.get("subs", 0.0)), Defs.fmt_pct(u, 0), Defs.BACKHAUL[s["backhaul"]]["label"]],
 			w, false, [null, null, sc, null, null, UI.util_color(u), null]))

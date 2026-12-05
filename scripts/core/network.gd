@@ -36,6 +36,50 @@ static func eirp_for(site: Dictionary) -> float:
 	return float(site.get("tx_dbm", st["tx_dbm"])) + float(st["gain_dbi"])
 
 
+## Settori del sito (3 di base, 6 dopo la sectorizzazione).
+static func site_sectors(site: Dictionary) -> int:
+	return int(site.get("sectors", Defs.SITE_TYPES[site["type"]]["sectors"]))
+
+
+## Settori efficaci per la capacità (i settori aggiunti rendono meno per interferenza).
+static func sector_eff(site: Dictionary) -> float:
+	var base := int(Defs.SITE_TYPES[site["type"]]["sectors"])
+	var n := site_sectors(site)
+	return base + (n - base) * float(Defs.SECTOR_SPLIT["eff"])
+
+
+static func radio_units(r: Dictionary) -> int:
+	return int(r.get("units", Defs.CAPACITY[band_tech(r["band"])]["base"]))
+
+
+## Banda (MHz downlink) disponibile per una banda dato il portafoglio spettro.
+static func band_bw(holdings: Dictionary, band: String) -> float:
+	var src := spectrum_source(band)
+	return minf(float(holdings.get(src, 0)) * float(Defs.BANDS[src]["block_mhz"]), 800.0)
+
+
+## Massimo numero di unità (TRX/portanti) per settore con lo spettro disponibile.
+static func max_units(band: String, bw: float) -> int:
+	var t := band_tech(band)
+	var cw: float = Defs.CAPACITY[t]["mhz"]
+	if t == "2G":
+		return clampi(int(floor(bw / cw / Defs.GSM_REUSE)), 1, Defs.GSM_MAX_TRX)
+	return maxi(1, int(ceil(bw / cw - 0.01)))
+
+
+## Capacità di un apparato (Mbps equivalenti, somma dei settori).
+## GSM: canali = 8 timeslot per TRX meno il segnalamento, dimensionati con Erlang B al 2% di blocco.
+static func radio_capacity(site: Dictionary, r: Dictionary, bw: float) -> float:
+	var t := band_tech(r["band"])
+	var units := mini(radio_units(r), max_units(r["band"], bw))
+	var sec := sector_eff(site)
+	if t == "2G":
+		var ch := maxi(units * 8 - 1 - int(ceil(units / 4.0)), 1)
+		return Defs.erlang_capacity(ch) * Defs.MBPS_PER_ERL * sec
+	var used := minf(units * float(Defs.CAPACITY[t]["mhz"]), bw)
+	return used * float(Defs.TECHS[t]["eff"]) * sec
+
+
 static func chunk_key(cx: int, cy: int) -> int:
 	return posmod(cx, CPR) + cy * CPR
 
@@ -422,7 +466,6 @@ func compute_loads(cid: int, subs_by_gen: Array, mbps_by_gen: Array) -> void:
 		s["subs"] = 0.0
 		s["max_util"] = 0.0
 		by_id[s["id"]] = s
-		var st: Dictionary = Defs.SITE_TYPES[s["type"]]
 		var srcs := {}
 		for r in s["radios"]:
 			if radio_active(s, r):
@@ -432,11 +475,10 @@ func compute_loads(cid: int, subs_by_gen: Array, mbps_by_gen: Array) -> void:
 			if not radio_active(s, r):
 				continue
 			var t := band_tech(r["band"])
-			var src := spectrum_source(r["band"])
-			var bw := minf(float(h.get(src, 0)) * float(Defs.BANDS[src]["block_mhz"]), 800.0)
-			if int(srcs[src]) > 1:
-				bw /= float(srcs[src])  # spettro condiviso tra tecnologie (refarming parziale)
-			var cap: float = bw * float(Defs.TECHS[t]["eff"]) * int(st["sectors"])
+			var bw := band_bw(h, r["band"])
+			if int(srcs[spectrum_source(r["band"])]) > 1:
+				bw /= float(srcs[spectrum_source(r["band"])])  # spettro condiviso tra tecnologie (refarming parziale)
+			var cap := radio_capacity(s, r, bw)
 			s["capacity"][t] = float(s["capacity"].get(t, 0.0)) + cap
 			cap_total += cap
 	var wsum := 0.0
