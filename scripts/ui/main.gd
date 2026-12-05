@@ -7,6 +7,9 @@ var _current: Control
 func _ready() -> void:
 	theme = UI.theme()
 	var args := OS.get_cmdline_user_args()
+	if "--perftest" in args:
+		add_child(load("res://scripts/dev/perf_test.gd").new())
+		return
 	if "--simtest" in args:
 		add_child(load("res://scripts/dev/sim_test.gd").new())
 		return

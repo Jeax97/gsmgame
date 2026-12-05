@@ -75,8 +75,37 @@ func _site_chunk_keys(site: Dictionary) -> Array:
 
 ## Aggiorna l'indice per un sito e ricalcola i chunk interessati.
 func touch_site(site: Dictionary, removed := false) -> void:
-	var sid: int = site["id"]
 	var dirty := {}
+	_touch_one(site, removed, dirty)
+	_rebuild_chunks(dirty.keys())
+
+
+## Registra un sito (o nuove radio) che non emettono ancora: nessun ricalcolo del segnale.
+func register_site(site: Dictionary) -> void:
+	var sid: int = site["id"]
+	for k in site_chunks.get(sid, []):
+		if chunk_sites.has(k):
+			chunk_sites[k].erase(sid)
+	var keys := _site_chunk_keys(site)
+	site_chunks[sid] = keys
+	for k in keys:
+		if not chunk_sites.has(k):
+			chunk_sites[k] = {}
+		chunk_sites[k][sid] = true
+
+
+## Aggiorna più siti insieme: i chunk condivisi vengono ricalcolati una volta sola.
+func touch_sites(list: Array) -> void:
+	if list.is_empty():
+		return
+	var dirty := {}
+	for site in list:
+		_touch_one(site, false, dirty)
+	_rebuild_chunks(dirty.keys())
+
+
+func _touch_one(site: Dictionary, removed: bool, dirty: Dictionary) -> void:
+	var sid: int = site["id"]
 	for k in site_chunks.get(sid, []):
 		dirty[k] = true
 		if chunk_sites.has(k):
@@ -95,7 +124,6 @@ func touch_site(site: Dictionary, removed := false) -> void:
 			if not chunk_sites.has(k):
 				chunk_sites[k] = {}
 			chunk_sites[k][sid] = true
-	_rebuild_chunks(dirty.keys())
 
 
 func rebuild_all() -> void:
@@ -166,46 +194,90 @@ func _rebuild_chunks(keys: Array) -> void:
 			fs.fill(-1)
 			c["bsite"][t] = fs
 		for sid in ids:
-			if not idx.has(sid):
-				continue
-			var site: Dictionary = idx[sid]
-			for radio in site["radios"]:
-				if not radio_active(site, radio):
-					continue
-				var t := band_tech(radio["band"])
-				var fd := field_for(site, radio["band"])
-				var b: PackedFloat32Array = c["best"][t]
-				var bs: PackedInt32Array = c["bsite"][t]
-				var data: PackedFloat32Array = fd["data"]
-				var fw: int = fd["w"]
-				var fh: int = fd["h"]
-				var fx0: int = fd["x0"]
-				var fy0: int = fd["y0"]
-				# allineamento con wrap orizzontale (antimeridiano)
-				var shift := 0
-				if fx0 + fw < cx0 - WorldData.GW / 2:
-					shift = WorldData.GW
-				elif fx0 > cx0 + WorldData.GW / 2:
-					shift = -WorldData.GW
-				var ox := fx0 + shift - cx0
-				var oy := fy0 - cy0
-				var xa := maxi(0, ox)
-				var xb := mini(CH, ox + fw)
-				var ya := maxi(0, oy)
-				var yb := mini(CH, oy + fh)
-				for yy in range(ya, yb):
-					var frow := (yy - oy) * fw - ox
-					var crow := yy * CH
-					for xx in range(xa, xb):
-						var v := data[frow + xx]
-						if v > b[crow + xx]:
-							b[crow + xx] = v
-							bs[crow + xx] = sid
-				c["best"][t] = b
-				c["bsite"][t] = bs
+			if idx.has(sid):
+				_merge_site(c, idx[sid])
 		_chunk_stats(c)
 		dirty_tex[key] = true
 	_aggregate_country_stats()
+
+
+## Fonde il campo di tutte le radio attive di un sito nel "best server" del chunk (massimo).
+func _merge_site(c: Dictionary, site: Dictionary) -> void:
+	var sid: int = site["id"]
+	var cx0: int = c["x0"]
+	var cy0: int = c["y0"]
+	for radio in site["radios"]:
+		if not radio_active(site, radio):
+			continue
+		var t := band_tech(radio["band"])
+		var fd := field_for(site, radio["band"])
+		var b: PackedFloat32Array = c["best"][t]
+		var bs: PackedInt32Array = c["bsite"][t]
+		var data: PackedFloat32Array = fd["data"]
+		var fw: int = fd["w"]
+		var fh: int = fd["h"]
+		var fx0: int = fd["x0"]
+		var fy0: int = fd["y0"]
+		# allineamento con wrap orizzontale (antimeridiano)
+		var shift := 0
+		if fx0 + fw < cx0 - WorldData.GW / 2:
+			shift = WorldData.GW
+		elif fx0 > cx0 + WorldData.GW / 2:
+			shift = -WorldData.GW
+		var ox := fx0 + shift - cx0
+		var oy := fy0 - cy0
+		var xa := maxi(0, ox)
+		var xb := mini(CH, ox + fw)
+		var ya := maxi(0, oy)
+		var yb := mini(CH, oy + fh)
+		if xa >= xb or ya >= yb:
+			continue
+		for yy in range(ya, yb):
+			var frow := (yy - oy) * fw - ox
+			var crow := yy * CH
+			for xx in range(xa, xb):
+				var v := data[frow + xx]
+				if v > b[crow + xx]:
+					b[crow + xx] = v
+					bs[crow + xx] = sid
+		c["best"][t] = b
+		c["bsite"][t] = bs
+
+
+## Siti che hanno solo GUADAGNATO segnale (entrata in servizio, ripristino, nuova radio):
+## fusione incrementale senza ricalcolare gli altri siti del chunk.
+func add_sites(list: Array) -> void:
+	if list.is_empty():
+		return
+	var full := {}
+	var merge := {}
+	for site in list:
+		var sid: int = site["id"]
+		var keys := _site_chunk_keys(site)
+		var old: Array = site_chunks.get(sid, [])
+		if keys != old:
+			_touch_one(site, false, full)
+			continue
+		for k in keys:
+			if not merge.has(k):
+				merge[k] = []
+			merge[k].append(site)
+	var stats_keys: Array = []
+	for k in merge:
+		if full.has(k) or not chunks.has(k):
+			full[k] = true
+			continue
+		var c: Dictionary = chunks[k]
+		for site in merge[k]:
+			_merge_site(c, site)
+		stats_keys.append(k)
+	for k in stats_keys:
+		_chunk_stats(chunks[k])
+		dirty_tex[k] = true
+	if full.size() > 0:
+		_rebuild_chunks(full.keys())
+	else:
+		_aggregate_country_stats()
 
 
 ## Statistiche del chunk: copertura per paese e "peso di popolazione" servito da ogni sito per gruppo di offerta.

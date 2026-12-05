@@ -335,6 +335,26 @@ func has_tile(tx: int, ty: int) -> bool:
 	return tile_exists.has(posmod(tx, TW) + ty * TW)
 
 
+var _city_grid := {}  # (gx/400, gy/400) -> Array di città
+
+
+## Città nel raggio di ~400 celle (indice a griglia costruito al primo uso).
+func cities_near(gx: int, gy: int) -> Array:
+	if _city_grid.is_empty():
+		for c in cities:
+			var k := Vector2i(int(c["gx"]) / 400, int(c["gy"]) / 400)
+			if not _city_grid.has(k):
+				_city_grid[k] = []
+			_city_grid[k].append(c)
+	var out: Array = []
+	var bx := gx / 400
+	var by := gy / 400
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			out.append_array(_city_grid.get(Vector2i(posmod(bx + dx, GW / 400), by + dy), []))
+	return out
+
+
 func cities_in_country(cid: int) -> Array:
 	var iso: String = country_by_id[cid]["iso2"]
 	var out := []

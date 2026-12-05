@@ -11,6 +11,7 @@ const TABS := [
 	["market", "Mercato", "res://scripts/ui/panels/market_panel.gd"],
 	["finance", "Finanze", "res://scripts/ui/panels/finance_panel.gd"],
 	["world", "Espansione", "res://scripts/ui/panels/world_panel.gd"],
+	["board", "Obiettivi", "res://scripts/ui/panels/board_panel.gd"],
 	["news", "Notizie", "res://scripts/ui/panels/news_panel.gd"],
 ]
 
@@ -96,7 +97,7 @@ func _build_topbar() -> Control:
 	dv.add_child(sp)
 	h.add_child(dv)
 	h.add_child(VSeparator.new())
-	for k in [["cash", "Cassa"], ["debt", "Debito"], ["subs", "Abbonati"], ["rev", "Ricavi/mese"], ["ebitda", "EBITDA/mese"]]:
+	for k in [["cash", "Cassa"], ["debt", "Debito"], ["subs", "Abbonati"], ["rev", "Ricavi/mese"], ["ebitda", "EBITDA/mese"], ["board", "Fiducia CdA"]]:
 		var kv := UI.vbox(0)
 		kv.add_child(UI.caption(k[1]))
 		var val := UI.mono("—", 17)
@@ -217,6 +218,9 @@ func _refresh_top() -> void:
 	var e: float = Game.last_pl.get("ebitda", 0.0)
 	_kpis["ebitda"].text = Defs.fmt_money(e)
 	_kpis["ebitda"].add_theme_color_override("font_color", UI.GREEN if e >= 0.0 else UI.RED)
+	var c := Game.board.confidence
+	_kpis["board"].text = "%d/100" % int(round(c))
+	_kpis["board"].add_theme_color_override("font_color", UI.GREEN if c >= 60.0 else (UI.AMBER if c >= 35.0 else UI.RED))
 	_refresh_market_selector()
 
 

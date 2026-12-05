@@ -43,6 +43,8 @@ var _next_offer_id := 1
 var history: Array = []
 var logs: Array = []
 var last_pl := {}
+var board := Board.new()
+var _advice_cd := {}         # chiave consiglio -> mese_index dell'ultimo avviso
 
 
 func ensure_geo() -> bool:
@@ -89,6 +91,9 @@ func new_game(params: Dictionary) -> void:
 	running = true
 	add_log("Fondata %s con sede in %s. Capitale iniziale %s." % [company["name"], mk.name, Defs.fmt_money(cash)], "info")
 	add_log("Primo passo: acquista spettro (scheda Spettro), poi costruisci siti nelle città principali.", "hint")
+	board = Board.new()
+	_advice_cd = {}
+	board.new_year_goals()
 	_record_history()
 	game_started.emit()
 	state_changed.emit()
@@ -294,7 +299,7 @@ func permit_days(type: String, gx: int, gy: int) -> int:
 func nearest_city(gx: int, gy: int, cc := "") -> Dictionary:
 	var best := {}
 	var bd := 1e12
-	for c in geo.cities:
+	for c in geo.cities_near(gx, gy):
 		if cc != "" and c["cc"] != cc:
 			continue
 		var dx := absf(c["gx"] - gx)
@@ -331,7 +336,7 @@ func build_site(type: String, gx: int, gy: int, radios: Array, backhaul: String)
 		s["radios"].append({"band": b, "build_left": 0})
 	next_site_id += 1
 	sites.append(s)
-	net.touch_site(s)
+	net.register_site(s)  # in costruzione: non emette ancora
 	add_log("Avviato iter autorizzativo sito %s (%s, %s): attivazione stimata in %d giorni." % [code, st["label"], s["city"], days], "build")
 	state_changed.emit()
 	network_changed.emit()
@@ -351,7 +356,7 @@ func add_radio(site: Dictionary, band: String) -> bool:
 		return false
 	assets += cost
 	site["radios"].append({"band": band, "build_left": 14 if site["build_left"] <= 0 else 0})
-	net.touch_site(site)
+	net.register_site(site)  # la nuova radio entra in servizio dopo l'installazione
 	add_log("Ordinato apparato %s per il sito %s (installazione 14 giorni)." % [Defs.BANDS[band]["label"], site["name"]], "build")
 	state_changed.emit()
 	return true
@@ -462,6 +467,9 @@ func _process(delta: float) -> void:
 
 
 func advance_day() -> void:
+	if not running:
+		return
+	var touched: Array = []
 	for s in sites:
 		var changed := false
 		if s["build_left"] > 0:
@@ -481,8 +489,10 @@ func advance_day() -> void:
 					changed = true
 					add_log("Apparato %s attivo su %s." % [Defs.BANDS[r["band"]]["label"], s["name"]], "ok")
 		if changed:
-			net.touch_site(s)
-			network_changed.emit()
+			touched.append(s)
+	if touched.size() > 0:
+		net.add_sites(touched)
+		network_changed.emit()
 	day += 1
 	if day > DAYS_IN_MONTH[month - 1]:
 		day = 1
@@ -540,6 +550,14 @@ func _month_tick() -> void:
 			"shares": _comp_shares(mk)})
 	_company_finance(tot)
 	_random_events()
+	_advisor()
+	var verdict := board.monthly()
+	if verdict != "" and running:
+		running = false
+		speed = 0
+		game_over.emit(verdict)
+	elif month == 1:
+		board.new_year_goals()
 	_record_history()
 	month_capex = 0.0
 	month_passed.emit()
@@ -680,6 +698,52 @@ func _random_events() -> void:
 		net.touch_site(s)
 
 
+# ------------------------------------------------------------------ consulente
+
+func _advise(key: String, every_months: int, text: String, kind := "hint") -> void:
+	var mi := month_index()
+	if mi - int(_advice_cd.get(key, -999)) < every_months:
+		return
+	_advice_cd[key] = mi
+	add_log(text, kind)
+
+
+func _advisor() -> void:
+	for mk in entered_markets():
+		# rete satura
+		var hot: Array = []
+		for s in sites:
+			if s["cid"] == mk.cid and float(s.get("max_util", 0.0)) > 1.0 and s["build_left"] <= 0:
+				hot.append(s)
+		if hot.size() > 0:
+			hot.sort_custom(func(a, b): return float(a["max_util"]) > float(b["max_util"]))
+			var ex := ", ".join(hot.slice(0, 3).map(func(x): return "%s %s (%s)" % [x["name"], x["city"], Defs.fmt_pct(x["max_util"], 0)]))
+			_advise("hot%d" % mk.cid, 4, "%s: %d siti saturi all'ora di punta, es. %s. Le chiamate cadono e i clienti se ne vanno: aggiungi siti su tetto o small cell vicini, oppure più spettro." % [mk.name, hot.size(), ex], "warn")
+		# competitività delle offerte
+		var yf := year_f()
+		for seg in Defs.SEGMENTS:
+			var best_p := -1e9
+			var best_r := -1e9
+			var rival := {}
+			for o in mk.offers:
+				if not o["active"] or not mk.op_active(o["op"]):
+					continue
+				var u := Market.utility(mk, o, seg, yf)
+				if o["op"] == "player":
+					best_p = maxf(best_p, u)
+				elif u > best_r:
+					best_r = u
+					rival = o
+			if best_p > -1e8 and best_r - best_p > 1.6 and not rival.is_empty():
+				_advise("off%d%s" % [mk.cid, seg], 9, "%s: per il segmento %s le tue offerte sono poco attraenti. La migliore rivale è \"%s\" di %s a %s/mese." % [mk.name, Defs.SEGMENTS[seg]["label"], rival["name"], mk.op_name(rival["op"]), Defs.fmt_money(rival["price"], 2)])
+	# autonomia di cassa
+	var eb: float = last_pl.get("ebitda", 0.0)
+	if eb < 0.0:
+		var runway := (cash + maxf(credit_limit() - debt, 0.0)) / -eb
+		if runway < 6.0:
+			_advise("cash", 3, "Liquidità in esaurimento: con le perdite attuali restano circa %d mesi di autonomia (credito incluso)." % int(runway), "danger")
+
+
 func _record_history() -> void:
 	history.append({"y": year, "m": month, "cash": cash, "debt": debt, "subs": player_subs(),
 		"revenue": last_pl.get("revenue", 0.0), "ebitda": last_pl.get("ebitda", 0.0), "net": last_pl.get("net_income", 0.0),
@@ -703,7 +767,7 @@ func save_game() -> bool:
 	var data := {"version": 2, "company": {"name": company["name"], "short": company["short"], "color": (company["color"] as Color).to_html()},
 		"seed": seed_value, "start_year": start_year, "year": year, "month": month, "day": day, "cash": cash, "debt": debt,
 		"assets": assets, "home_cid": home_cid, "sites": sites, "next_site_id": next_site_id, "next_offer_id": _next_offer_id,
-		"markets": mks, "history": history, "logs": logs.slice(0, 100), "last_pl": last_pl}
+		"markets": mks, "history": history, "logs": logs.slice(0, 100), "last_pl": last_pl, "board": board.to_dict()}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
 		return false
@@ -746,6 +810,9 @@ func load_game() -> bool:
 	history = data["history"]
 	logs = data["logs"]
 	last_pl = data["last_pl"]
+	board = Board.new()
+	board.from_dict(data.get("board", {}))
+	_advice_cd = {}
 	rng.seed = seed_value * 7 + month_index()
 	speed = 0
 	_make_net()

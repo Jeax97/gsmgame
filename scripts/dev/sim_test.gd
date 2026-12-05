@@ -42,7 +42,7 @@ func _ready() -> void:
 				" pen=", Defs.fmt_pct(mk.sim_penetration(Game.year_f())),
 				" cov=", Defs.fmt_pct(Game.net.country_cov(it, "2G")), " q=", snappedf(Game.net.country_quality(it), 0.01),
 				" rev=", Defs.fmt_money(Game.last_pl.get("revenue", 0)), " ebitda=", Defs.fmt_money(Game.last_pl.get("ebitda", 0)),
-				" cash=", Defs.fmt_money(Game.cash), " aw=", snappedf(mk.awareness, 0.01), " sites=", Game.sites.size())
+				" cash=", Defs.fmt_money(Game.cash), " aw=", snappedf(mk.awareness, 0.01), " sites=", Game.sites.size(), " cda=", int(Game.board.confidence))
 	var st: Dictionary = Game.net.country_stats[it]
 	print("quality ", st.get("quality"), " drop ", st.get("drop"), " congested ", st.get("congested"), "/", Game.sites.size(), " dem ", st.get("demand"), " cap ", st.get("capacity"))
 	for seg in Defs.SEGMENTS:

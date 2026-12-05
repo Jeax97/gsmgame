@@ -71,7 +71,7 @@ func _ready() -> void:
 	mp._refresh_inspector()
 	await _shot("05_milano_carico")
 	mp._set_layer("best")
-	for t in ["network", "spectrum", "market", "finance", "world", "news"]:
+	for t in ["network", "spectrum", "market", "finance", "world", "board", "news"]:
 		gs.show_tab(t)
 		await _shot("06_" + t)
 	gs.show_tab("offers")
