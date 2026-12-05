@@ -30,6 +30,11 @@ func _ready() -> void:
 	await _shot("02_nuova_partita")
 	var it: int = Game.geo.country_by_iso["IT"]["id"]
 	Game.new_game({"name": "Onda Mobile", "color": Color("#3fd0c9"), "year": 1995, "cid": it, "seed": 7})
+	Settings.values["tutorial"] = true
+	var gs0: Control = main.show_game()
+	await get_tree().process_frame
+	gs0.panels["map"].map.look_at_lonlat(12.5, 42.2, 0.9)
+	await _shot("02b_tutorial")
 	Game.buy_spectrum(it, "GSM900", 1)
 	Game.buy_spectrum(it, "DCS1800", 2)
 	var cities: Array = Game.geo.cities_in_country(it).slice(0, 70)
@@ -47,6 +52,8 @@ func _ready() -> void:
 		Game.build_site("macro", int(c["gx"]) + 3, int(c["gy"]) - 2, ["DCS1800"], "mw")
 	for k in 700:
 		Game.advance_day()
+		if Game.day == 15 and Game.month % 3 == 0:
+			Game.apply_capacity_plan(it)
 	var de: int = Game.geo.country_by_iso["DE"]["id"]
 	Game.enter_country(de)
 	Game.buy_spectrum(de, "DCS1800", 2)
@@ -71,7 +78,7 @@ func _ready() -> void:
 	mp._refresh_inspector()
 	await _shot("05_milano_carico")
 	mp._set_layer("best")
-	for t in ["network", "spectrum", "market", "finance", "world", "board", "news"]:
+	for t in ["network", "spectrum", "market", "finance", "world", "board", "news", "help"]:
 		gs.show_tab(t)
 		await _shot("06_" + t)
 	gs.show_tab("offers")
@@ -82,4 +89,15 @@ func _ready() -> void:
 	gs.set_country(de)
 	gs.show_tab("map")
 	await _shot("08_germania")
+	Game.finish_game("Hai completato il mandato: 3 anni alla guida di Onda Mobile.", true)
+	await get_tree().create_timer(1.0).timeout
+	await _shot("09_rapporto_finale")
+	main.show_menu()
+	await get_tree().process_frame
+	main._current._toggle_side("records")
+	await _shot("10_albo")
+	main._current._toggle_side("settings")
+	await _shot("11_impostazioni")
+	main._current._toggle_side("load")
+	await _shot("12_carica")
 	get_tree().quit()

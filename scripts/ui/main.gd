@@ -6,6 +6,8 @@ var _current: Control
 
 func _ready() -> void:
 	theme = UI.theme()
+	Settings.load_settings()
+	Settings.apply()
 	var args := OS.get_cmdline_user_args()
 	if "--perftest" in args:
 		add_child(load("res://scripts/dev/perf_test.gd").new())
@@ -66,8 +68,8 @@ func _show_error(msg: String) -> void:
 func show_menu() -> void:
 	var m = load("res://scripts/ui/main_menu.gd").new()
 	m.new_game_requested.connect(show_new_game)
-	m.load_requested.connect(func():
-		if Game.load_game():
+	m.load_requested.connect(func(slot: String):
+		if Game.load_game(slot):
 			show_game())
 	_set_screen(m)
 
@@ -91,10 +93,15 @@ func show_game() -> Control:
 	return g
 
 
-func _on_game_over(reason: String) -> void:
-	var d := AcceptDialog.new()
-	d.title = "Partita terminata"
-	d.dialog_text = reason
-	add_child(d)
-	d.popup_centered()
-	d.confirmed.connect(show_menu)
+func _on_game_over(_reason: String) -> void:
+	# lascia il tempo all'ultimo aggiornamento della schermata di gioco
+	await get_tree().create_timer(0.6).timeout
+	show_report(Game.last_report)
+
+
+func show_report(rep: Dictionary) -> Control:
+	var r = load("res://scripts/ui/final_report.gd").new()
+	r.rep = rep
+	r.done.connect(show_menu)
+	_set_screen(r)
+	return r

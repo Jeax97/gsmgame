@@ -111,7 +111,7 @@ func monthly() -> String:
 			_close(g, false)
 	# deriva: perdite prolungate erodono la fiducia
 	if Game.year - Game.start_year >= 3 and float(Game.last_pl.get("ebitda", 0.0)) < 0.0:
-		confidence -= 0.8
+		confidence -= 0.8 * Game.diff("board")
 	confidence = clampf(confidence, 0.0, 100.0)
 	if confidence < 25.0 and not warned_low:
 		warned_low = true
@@ -135,8 +135,9 @@ func _close(g: Dictionary, met: bool) -> void:
 		Game.add_log("Obiettivo raggiunto: %s. Fiducia del CdA +%d." % [g["label"], int(MET_BONUS)], "ok")
 	else:
 		# credito parziale se ci si è andati vicino
-		var pen := MISS_PENALTY * (0.5 if progress_final(g) >= 0.75 else 1.0)
-		g["near"] = pen < MISS_PENALTY
+		var near := progress_final(g) >= 0.75
+		var pen := MISS_PENALTY * (0.5 if near else 1.0) * Game.diff("board")
+		g["near"] = near
 		confidence -= pen
 		Game.add_log("Obiettivo mancato%s: %s (%s). Fiducia del CdA −%d." % [" di poco" if g["near"] else "", g["label"], fmt_metric(g["kind"], g["final"]), int(pen)], "warn" if g["near"] else "danger")
 

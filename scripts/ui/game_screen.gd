@@ -13,6 +13,7 @@ const TABS := [
 	["world", "Espansione", "res://scripts/ui/panels/world_panel.gd"],
 	["board", "Obiettivi", "res://scripts/ui/panels/board_panel.gd"],
 	["news", "Notizie", "res://scripts/ui/panels/news_panel.gd"],
+	["help", "Guida", "res://scripts/ui/panels/help_panel.gd"],
 ]
 
 var cid := 0
@@ -56,6 +57,14 @@ func _ready() -> void:
 	_update_speed()
 	if Game.logs.size() > 0:
 		_on_log(Game.logs[0])
+	if Settings.get_value("tutorial") and Game.sites.is_empty() and Game.month_index() == Game.start_year * 12:
+		start_tutorial()
+
+
+func start_tutorial() -> void:
+	var t = load("res://scripts/ui/tutorial.gd").new()
+	t.screen = self
+	_content.add_child(t)
 
 
 func _build_topbar() -> Control:
@@ -106,7 +115,20 @@ func _build_topbar() -> Control:
 		h.add_child(kv)
 		h.add_child(UI.gap(6))
 	h.add_child(UI.spacer())
-	h.add_child(UI.button("Salva", func(): Game.save_game(), "Salva la partita"))
+	var sv := MenuButton.new()
+	sv.text = "Salva ▾"
+	sv.flat = false
+	sv.tooltip_text = "Salva la partita (F5: salvataggio rapido nello slot 1)"
+	var pm := sv.get_popup()
+	for sl in ["1", "2", "3"]:
+		pm.add_item("Salva nello slot %s" % sl)
+	pm.index_pressed.connect(func(i): Game.save_game(str(i + 1)))
+	sv.about_to_popup.connect(func():
+		var saves := Game.list_saves()
+		for i in 3:
+			var m: Dictionary = saves[str(i + 1)]
+			pm.set_item_text(i, "Slot %d — %s" % [i + 1, "vuoto" if m.is_empty() else "%s, %s" % [m.get("company", ""), m.get("date", "")]]))
+	h.add_child(sv)
 	h.add_child(UI.button("Menu", func(): quit_to_menu.emit()))
 	return p
 
@@ -159,6 +181,7 @@ func show_tab(id: String) -> void:
 				pnl.set("screen", self)
 				pnl.set_anchors_preset(Control.PRESET_FULL_RECT)
 				_content.add_child(pnl)
+				_content.move_child(pnl, 0)  # il tutorial resta in primo piano
 				panels[id] = pnl
 	if panels[id].has_method("refresh"):
 		panels[id].refresh()
@@ -252,3 +275,7 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 				Game.set_speed(2)
 			KEY_3:
 				Game.set_speed(3)
+			KEY_F5:
+				Game.save_game("1")
+			KEY_F1:
+				show_tab("help")

@@ -12,7 +12,15 @@ signal speed_changed(speed: int)
 
 const DAYS_IN_MONTH := [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 const SPEED_SEC_PER_DAY := [0.0, 0.40, 0.12, 0.035]
-const SAVE_PATH := "user://salvataggio.json"
+const SAVE_DIR := "user://saves"
+const LEGACY_SAVE := "user://salvataggio.json"
+const SLOTS := ["auto", "1", "2", "3"]
+const DIFFICULTY := [
+	{"label": "Facile", "cash": 1.35, "board": 0.6, "aggr": 0.6, "desc": "Più capitale, concorrenti meno aggressivi, CdA paziente."},
+	{"label": "Normale", "cash": 1.0, "board": 1.0, "aggr": 1.0, "desc": "Esperienza bilanciata."},
+	{"label": "Difficile", "cash": 0.75, "board": 1.35, "aggr": 1.45, "desc": "Capitale ridotto, guerra dei prezzi, CdA esigente."},
+]
+const RECORDS_PATH := "user://albo.json"
 const ERA_CASH := {1995: 140e6, 2005: 450e6, 2012: 700e6, 2020: 1100e6}
 
 var geo: WorldData
@@ -44,6 +52,11 @@ var history: Array = []
 var logs: Array = []
 var last_pl := {}
 var board := Board.new()
+var difficulty := 1
+var end_year := 0            # 0 = partita senza fine
+var initial_cash := 0.0
+var finished := false
+var last_report := {}
 var _advice_cd := {}         # chiave consiglio -> mese_index dell'ultimo avviso
 
 
@@ -83,7 +96,12 @@ func new_game(params: Dictionary) -> void:
 	_make_net()
 	var mk := ensure_market(home_cid)
 	var scale := (0.4 + 0.6 * clampf(mk.price_level, 0.05, 1.6)) * clampf(sqrt(mk.total_pop / 59e6), 0.35, 2.5)
-	cash = float(ERA_CASH.get(start_year, 300e6)) * scale
+	difficulty = clampi(int(params.get("difficulty", 1)), 0, 2)
+	var dur := int(params.get("duration", 25))
+	end_year = 0 if dur <= 0 else start_year + dur
+	finished = false
+	cash = float(ERA_CASH.get(start_year, 300e6)) * scale * float(DIFFICULTY[difficulty]["cash"])
+	initial_cash = cash
 	mk.entered = true
 	mk.entered_year = year
 	mk.awareness = 0.03
@@ -656,7 +674,7 @@ func _month_tick() -> void:
 		var pl := _finance_country(mk, mres)
 		for k in pl:
 			tot[k] = float(tot.get(k, 0.0)) + float(pl[k])
-		mk.competitors_ai(rng)
+		mk.competitors_ai(rng, diff("aggr"))
 		if month % 6 == 1:
 			mk.refresh_competitor_offers(year_f())
 		mk.history.append({"y": year, "m": month, "subs": mk.op_subs("player"), "share": mk.market_share("player"),
@@ -667,16 +685,96 @@ func _month_tick() -> void:
 	_advisor()
 	var verdict := board.monthly()
 	if verdict != "" and running:
-		running = false
-		speed = 0
-		game_over.emit(verdict)
+		finish_game(verdict, false)
+	elif month == 1 and end_year > 0 and year >= end_year and running:
+		finish_game("Hai completato il mandato: %d anni alla guida di %s." % [year - start_year, company["name"]], true)
 	elif month == 1:
 		board.new_year_goals()
 	_record_history()
 	month_capex = 0.0
+	var asv := int(Settings.get_value("autosave"))
+	if asv > 0 and running and month_index() % asv == 0:
+		save_game("auto")
 	month_passed.emit()
 	state_changed.emit()
 	network_changed.emit()
+
+
+func diff(k: String) -> float:
+	return float(DIFFICULTY[difficulty][k])
+
+
+## Valore d'impresa: multiplo dell'EBITDA annuo più cassa netta (mai negativo sul multiplo).
+func company_value() -> float:
+	var eb := 0.0
+	var n := 0
+	for i in range(history.size() - 1, maxi(history.size() - 13, -1), -1):
+		eb += float(history[i].get("ebitda", 0.0))
+		n += 1
+	var annual := 0.0 if n == 0 else eb / n * 12.0
+	var mult := 7.0 + 3.0 * clampf(player_subs() / maxf(market_pop(home_cid), 1.0) * 4.0, 0.0, 1.0)
+	return maxf(annual, 0.0) * mult + cash - debt + assets * 0.25
+
+
+static func grade_for(multiple: float) -> Array:
+	if multiple >= 25.0:
+		return ["S", "Leggenda delle telecomunicazioni"]
+	if multiple >= 12.0:
+		return ["A", "Eccellente"]
+	if multiple >= 6.0:
+		return ["B", "Ottimo"]
+	if multiple >= 2.5:
+		return ["C", "Buono"]
+	if multiple >= 1.0:
+		return ["D", "Sufficiente"]
+	return ["E", "Insufficiente"]
+
+
+## Riepilogo finale della partita.
+func final_report(reason: String, success: bool) -> Dictionary:
+	var val := company_value()
+	var mult := val / maxf(initial_cash, 1.0)
+	if not success:
+		mult *= 0.5
+	var g := grade_for(mult)
+	var mk := market(home_cid)
+	return {"reason": reason, "success": success, "value": val, "multiple": mult, "grade": g[0], "grade_label": g[1],
+		"company": company["name"], "country": mk.name if mk else "", "start_year": start_year, "end": "%s %d" % [Defs.MONTHS_IT[month - 1], year],
+		"subs": player_subs(), "share": mk.market_share("player") if mk else 0.0, "markets": entered_markets().size(),
+		"sites": sites.size(), "cov": net.country_cov_upto(home_cid, 3), "quality": net.country_quality(home_cid),
+		"board": board.confidence, "difficulty": DIFFICULTY[difficulty]["label"], "cash": cash, "debt": debt,
+		"goals_met": board.past.filter(func(x): return x["met"]).size(), "goals_total": board.past.size()}
+
+
+func finish_game(reason: String, success: bool) -> void:
+	if finished:
+		return
+	finished = true
+	running = false
+	set_speed(0)
+	var rep := final_report(reason, success)
+	last_report = rep
+	_store_record(rep)
+	game_over.emit(reason)
+
+
+func _store_record(rep: Dictionary) -> void:
+	var recs := records()
+	var r := rep.duplicate()
+	r.erase("reason")
+	recs.append(r)
+	recs.sort_custom(func(a, b): return float(a["multiple"]) > float(b["multiple"]))
+	recs = recs.slice(0, 15)
+	var f := FileAccess.open(RECORDS_PATH, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(recs))
+
+
+func records() -> Array:
+	if not FileAccess.file_exists(RECORDS_PATH):
+		return []
+	var d = JSON.parse_string(FileAccess.get_file_as_string(RECORDS_PATH))
+	return d if typeof(d) == TYPE_ARRAY else []
 
 
 func _comp_shares(mk: CountryMarket) -> Dictionary:
@@ -788,8 +886,7 @@ func _company_finance(tot: Dictionary) -> void:
 			distress_months += 1
 			add_log("ATTENZIONE: insolvenza! Mesi di tolleranza rimasti: %d." % (4 - distress_months), "danger")
 			if distress_months >= 4:
-				running = false
-				game_over.emit("Fallimento: la società non è più in grado di onorare i debiti.")
+				finish_game("Fallimento: la società non è più in grado di onorare i debiti.", false)
 	else:
 		distress_months = 0
 	last_pl = tot.duplicate()
@@ -876,30 +973,74 @@ func add_log(text: String, kind := "info") -> void:
 
 # ------------------------------------------------------------------ salvataggio
 
-func save_game() -> bool:
+func _slot_path(slot: String) -> String:
+	return "%s/slot_%s.json" % [SAVE_DIR, slot]
+
+
+func save_game(slot := "1") -> bool:
+	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
 	var mks := {}
 	for cid in markets:
 		mks[str(cid)] = markets[cid].to_dict()
-	var data := {"version": 2, "company": {"name": company["name"], "short": company["short"], "color": (company["color"] as Color).to_html()},
+	var meta := {"company": company["name"], "country": geo.country_name(home_cid), "date": date_string(), "cash": cash,
+		"subs": player_subs(), "saved": Time.get_datetime_string_from_system(false, true), "color": (company["color"] as Color).to_html()}
+	var data := {"version": 2, "meta": meta, "company": {"name": company["name"], "short": company["short"], "color": (company["color"] as Color).to_html()},
 		"seed": seed_value, "start_year": start_year, "year": year, "month": month, "day": day, "cash": cash, "debt": debt,
 		"assets": assets, "home_cid": home_cid, "sites": sites, "next_site_id": next_site_id, "next_offer_id": _next_offer_id,
-		"markets": mks, "history": history, "logs": logs.slice(0, 100), "last_pl": last_pl, "board": board.to_dict()}
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+		"markets": mks, "history": history, "logs": logs.slice(0, 100), "last_pl": last_pl, "board": board.to_dict(),
+		"difficulty": difficulty, "end_year": end_year, "initial_cash": initial_cash}
+	var f := FileAccess.open(_slot_path(slot), FileAccess.WRITE)
 	if f == null:
 		return false
-	f.store_string(JSON.stringify(data))
-	add_log("Partita salvata.", "info")
+	f.store_string(JSON.stringify(data, "", false))
+	if slot != "auto":
+		add_log("Partita salvata nello slot %s." % slot, "info")
 	return true
 
 
+func _migrate_legacy() -> void:
+	if FileAccess.file_exists(LEGACY_SAVE) and not FileAccess.file_exists(_slot_path("1")):
+		DirAccess.make_dir_recursive_absolute(SAVE_DIR)
+		DirAccess.rename_absolute(LEGACY_SAVE, _slot_path("1"))
+
+
+## Metadati degli slot di salvataggio: slot -> meta (vuoto se libero).
+func list_saves() -> Dictionary:
+	_migrate_legacy()
+	var out := {}
+	for sl in SLOTS:
+		var p := _slot_path(sl)
+		if not FileAccess.file_exists(p):
+			out[sl] = {}
+			continue
+		var f := FileAccess.open(p, FileAccess.READ)
+		# i metadati sono all'inizio del file: basta una lettura parziale
+		var head := f.get_buffer(mini(f.get_length(), 4096)).get_string_from_utf8()
+		var i0 := head.find("\"meta\":")
+		var meta := {}
+		if i0 >= 0:
+			var j := head.find("}", i0)
+			var parsed = JSON.parse_string(head.substr(i0 + 7, j - i0 - 6))
+			if typeof(parsed) == TYPE_DICTIONARY:
+				meta = parsed
+		if meta.is_empty():
+			meta = {"company": "Partita salvata", "date": ""}
+		out[sl] = meta
+	return out
+
+
 func has_save() -> bool:
-	return FileAccess.file_exists(SAVE_PATH)
+	for sl in list_saves().values():
+		if not sl.is_empty():
+			return true
+	return false
 
 
-func load_game() -> bool:
-	if not has_save():
+func load_game(slot := "1") -> bool:
+	_migrate_legacy()
+	if not FileAccess.file_exists(_slot_path(slot)):
 		return false
-	var data = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	var data = JSON.parse_string(FileAccess.get_file_as_string(_slot_path(slot)))
 	if typeof(data) != TYPE_DICTIONARY or int(data.get("version", 0)) != 2:
 		return false
 	ensure_geo()
@@ -932,6 +1073,10 @@ func load_game() -> bool:
 	last_pl = data["last_pl"]
 	board = Board.new()
 	board.from_dict(data.get("board", {}))
+	difficulty = int(data.get("difficulty", 1))
+	end_year = int(data.get("end_year", 0))
+	initial_cash = float(data.get("initial_cash", 140e6))
+	finished = false
 	_advice_cd = {}
 	rng.seed = seed_value * 7 + month_index()
 	speed = 0

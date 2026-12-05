@@ -294,7 +294,7 @@ func player_offers() -> Array:
 	return offers.filter(func(o): return o["op"] == "player")
 
 
-func competitors_ai(rng_g: RandomNumberGenerator) -> void:
+func competitors_ai(rng_g: RandomNumberGenerator, aggr := 1.0) -> void:
 	var tot := total_subs()
 	const ROLE_W := [1.45, 1.0, 0.7]
 	var wsum := 0.0
@@ -309,11 +309,11 @@ func competitors_ai(rng_g: RandomNumberGenerator) -> void:
 		# quota "giusta" secondo il ruolo: l'incumbent difende un premio, gli altri inseguono
 		var target: float = rest * ROLE_W[mini(i, 2)] / maxf(wsum, 0.01)
 		if share < target * 0.92 and share <= prev + 0.0002:
-			c["price_factor"] = maxf(0.75, c["price_factor"] * 0.995)
+			c["price_factor"] = maxf(0.75, c["price_factor"] * (1.0 - 0.005 * aggr))
 		elif share > target * 1.08:
 			c["price_factor"] = minf(1.25, c["price_factor"] * 1.001)
 		c["last_share"] = share
-		c["quality"] = clampf(c["quality"] + rng_g.randf_range(-0.004, 0.0045), 0.65, 0.96)
+		c["quality"] = clampf(c["quality"] + rng_g.randf_range(-0.004, 0.0045 * aggr), 0.65, 0.96)
 		# gli sfidanti investono in marketing finché non raggiungono la notorietà dell'incumbent
 		var push := 0.011 if c["id"] != "c0" and year_f() >= float(c["founded"]) else 0.002
 		c["awareness"] = clampf(c["awareness"] + push * (1.0 - c["awareness"]), 0.0, 0.95)

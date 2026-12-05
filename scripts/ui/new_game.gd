@@ -19,6 +19,10 @@ var _cid := 0
 var _sorted: Array = []
 var _swatches: Array = []
 var _year_btns: Array = []
+var _diff := 1
+var _dur := 25
+var _diff_btns: Array = []
+var _dur_btns: Array = []
 
 
 func _ready() -> void:
@@ -70,6 +74,29 @@ func _ready() -> void:
 		b.pressed.connect(_pick_year.bind(y[0]))
 		lv.add_child(b)
 		_year_btns.append([b, y[0]])
+	lv.add_child(UI.caption("Difficoltà"))
+	var dh := UI.hbox(6)
+	lv.add_child(dh)
+	for i in Game.DIFFICULTY.size():
+		var b := _toggle(Game.DIFFICULTY[i]["label"], i == _diff, Game.DIFFICULTY[i]["desc"])
+		b.pressed.connect(func():
+			_diff = i
+			_sync(_diff_btns, i)
+			_update_info())
+		dh.add_child(b)
+		_diff_btns.append(b)
+	lv.add_child(UI.caption("Durata del mandato"))
+	var uh := UI.hbox(6)
+	lv.add_child(uh)
+	var durs := [[15, "15 anni"], [25, "25 anni"], [35, "35 anni"], [0, "Senza fine"]]
+	for i in durs.size():
+		var d: int = durs[i][0]
+		var b := _toggle(durs[i][1], d == _dur, "La partita termina con il rapporto finale" if d > 0 else "Gioca senza limite di tempo")
+		b.pressed.connect(func():
+			_dur = d
+			_sync(_dur_btns, i))
+		uh.add_child(b)
+		_dur_btns.append(b)
 	lv.add_child(UI.spacer(false))
 	var row := UI.hbox(10)
 	lv.add_child(row)
@@ -132,6 +159,23 @@ func _fill_list() -> void:
 			_list.select(i)
 
 
+func _toggle(text: String, on: bool, tip: String) -> Button:
+	var b := Button.new()
+	b.toggle_mode = true
+	b.text = text
+	b.tooltip_text = tip
+	b.button_pressed = on
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size = Vector2(0, 34)
+	b.add_theme_font_size_override("font_size", 12)
+	return b
+
+
+func _sync(btns: Array, idx: int) -> void:
+	for j in btns.size():
+		btns[j].button_pressed = j == idx
+
+
 func _short_pop(p: float) -> String:
 	if p >= 1e6:
 		return "%.1f M" % (p / 1e6)
@@ -188,7 +232,7 @@ func _update_info() -> void:
 	var g := int(inc.substr(0, 1)) if inc.length() > 0 else 3
 	var delay: float = [0.0, 0.0, 0.5, 2.5, 4.5, 6.5][clampi(g, 0, 5)]
 	var scale := (0.4 + 0.6 * clampf(pl, 0.05, 1.6)) * clampf(sqrt(mk.total_pop / 59e6), 0.35, 2.5)
-	var cash: float = float(Game.ERA_CASH.get(_year, 300e6)) * scale
+	var cash: float = float(Game.ERA_CASH.get(_year, 300e6)) * scale * float(Game.DIFFICULTY[_diff]["cash"])
 	var p := UI.panel(UI.PANEL2, 14)
 	_info.add_child(p)
 	var v := UI.vbox(6)
@@ -216,4 +260,4 @@ func _on_start() -> void:
 	var nm := _name.text.strip_edges()
 	if nm == "":
 		nm = "Onda Mobile"
-	start.emit({"name": nm, "color": _color, "year": _year, "cid": _cid, "seed": randi() % 100000})
+	start.emit({"name": nm, "color": _color, "year": _year, "cid": _cid, "seed": randi() % 100000, "difficulty": _diff, "duration": _dur})

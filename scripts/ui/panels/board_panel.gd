@@ -64,7 +64,7 @@ func refresh() -> void:
 		var pr := b.progress(g)
 		row.add_child(_bar(pr, UI.ACCENT if pr < 1.0 else UI.GREEN, 8))
 		gv.add_child(row)
-	gv.add_child(UI.label("Ogni obiettivo raggiunto: +%d fiducia.  Ogni obiettivo mancato: −%d.  Perdite operative dopo il terzo anno erodono la fiducia ogni mese." % [int(Board.MET_BONUS), int(Board.MISS_PENALTY)], 12, UI.FAINT))
+	gv.add_child(UI.label("Ogni obiettivo raggiunto: +%d fiducia.  Ogni obiettivo mancato: −%d.  Perdite operative dopo il terzo anno erodono la fiducia ogni mese." % [int(Board.MET_BONUS), int(Board.MISS_PENALTY * Game.diff("board"))], 12, UI.FAINT))
 	# storico
 	if b.past.size() > 0:
 		var hp := UI.panel(UI.PANEL2, 14)
