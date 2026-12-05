@@ -54,6 +54,10 @@ func _focus_country() -> void:
 
 
 func on_country_changed() -> void:
+	selected_site = -1
+	sel_cell = Vector2i(-1, -1)
+	map.selected_cell = sel_cell
+	_refresh_inspector()
 	_focus_country()
 	_rebuild_bands()
 

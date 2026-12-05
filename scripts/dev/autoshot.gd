@@ -27,10 +27,27 @@ func _ready() -> void:
 	Game.new_game({"name": "Onda Mobile", "color": Color("#3fd0c9"), "year": 1995, "cid": it, "seed": 7})
 	Game.buy_spectrum(it, "GSM900", 1)
 	Game.buy_spectrum(it, "DCS1800", 2)
-	var cities: Array = Game.geo.cities_in_country(it).slice(0, 40)
-	for c in cities:
+	var cities: Array = Game.geo.cities_in_country(it).slice(0, 70)
+	for c in cities.slice(0, 40):
 		Game.build_site("macro", int(c["gx"]), int(c["gy"]), ["GSM900", "DCS1800"], "mw")
-	for k in 420:
+	for k in 400:
+		Game.advance_day()
+	var mk: CountryMarket = Game.market(it)
+	Game.create_offer(mk, {"name": "Giovani 100", "price": 15.5, "minutes": 100.0, "sms": 300, "gb": 0.0, "tech": "2G", "contract": "prepaid"})
+	Game.create_offer(mk, {"name": "Business Pro", "price": 49.0, "minutes": 600.0, "sms": 200, "gb": 0.0, "tech": "2G", "contract": "postpaid"})
+	mk.marketing_budget = 900000.0
+	for c in cities.slice(40, 70):
+		Game.build_site("macro", int(c["gx"]), int(c["gy"]), ["GSM900", "DCS1800"], "mw")
+	for c in cities.slice(0, 6):
+		Game.build_site("macro", int(c["gx"]) + 3, int(c["gy"]) - 2, ["DCS1800"], "mw")
+	for k in 700:
+		Game.advance_day()
+	var de: int = Game.geo.country_by_iso["DE"]["id"]
+	Game.enter_country(de)
+	Game.buy_spectrum(de, "DCS1800", 2)
+	for c in Game.geo.cities_in_country(de).slice(0, 12):
+		Game.build_site("macro", int(c["gx"]), int(c["gy"]), ["DCS1800"], "mw")
+	for k in 200:
 		Game.advance_day()
 	var gs: Control = main.show_game()
 	await get_tree().process_frame
@@ -48,8 +65,16 @@ func _ready() -> void:
 	mp.sel_cell = Vector2i(int(cities[1]["gx"]) + 2, int(cities[1]["gy"]) + 1)
 	mp._refresh_inspector()
 	await _shot("05_milano_carico")
-	gs.show_tab("network")
-	await _shot("06_rete")
-	gs.show_tab("spectrum")
-	await _shot("07_spettro")
+	mp._set_layer("best")
+	for t in ["network", "spectrum", "market", "finance", "world", "news"]:
+		gs.show_tab(t)
+		await _shot("06_" + t)
+	gs.show_tab("offers")
+	var po: Control = gs.panels["offers"]
+	po._editing = mk.player_offers()[0]
+	po.refresh()
+	await _shot("06_offers")
+	gs.set_country(de)
+	gs.show_tab("map")
+	await _shot("08_germania")
 	get_tree().quit()

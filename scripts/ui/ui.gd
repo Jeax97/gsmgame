@@ -305,7 +305,7 @@ static func table_row(cells: Array, widths: Array, header_row := false, colors: 
 			l = label(str(cells[i]), 13, col, font_mono if i > 0 else font_regular)
 		l.custom_minimum_size = Vector2(widths[i], 0)
 		l.clip_text = true
-		if i > 0:
+		if i > 0 and i < cells.size() - 1 or (i > 0 and str(cells[i]).length() < 14):
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		h.add_child(l)
 	return h

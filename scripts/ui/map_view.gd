@@ -50,7 +50,7 @@ func _ready() -> void:
 	_tile_layer = _make_layer(_draw_tiles, _tile_mat)
 	_cov_layer = _make_layer(_draw_coverage, null)
 	_ovl_layer = _make_layer(_draw_overlay, null)
-	resized.connect(_redraw_all)
+	resized.connect(_on_resized)
 
 
 func _make_layer(cb: Callable, mat: Material) -> Control:
@@ -62,6 +62,14 @@ func _make_layer(cb: Callable, mat: Material) -> Control:
 	c.draw.connect(cb.bind(c))
 	add_child(c)
 	return c
+
+
+func _on_resized() -> void:
+	if _pending_fit.size.x > 0.0 and size.x >= 10.0:
+		var r := _pending_fit
+		_pending_fit = Rect2()
+		fit_rect(r)
+	_redraw_all()
 
 
 func setup(p_geo: WorldData) -> void:
@@ -120,7 +128,13 @@ func look_at_cell(g: Vector2, z := -1.0) -> void:
 	view_changed.emit()
 
 
+var _pending_fit := Rect2()
+
+
 func fit_rect(r: Rect2) -> void:
+	if size.x < 10.0:
+		_pending_fit = r  # layout non ancora calcolato: si applica al primo resize
+		return
 	center = r.get_center()
 	var zx := size.x / maxf(r.size.x, 1.0)
 	var zy := size.y / maxf(r.size.y, 1.0)
