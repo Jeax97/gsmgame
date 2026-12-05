@@ -37,7 +37,8 @@ func refresh() -> void:
 	v.add_child(UI.caption("Conto economico — ultimo mese"))
 	var lines := [["Ricavi da servizi", "rev_services", 1], ["Interconnessione in entrata", "ic_in", 1], ["RICAVI TOTALI", "revenue", 2],
 		["Siti: affitti, energia, manutenzione", "site_opex", -1], ["Canoni spettro", "spectrum_fee", -1], ["Interconnessione in uscita", "ic_out", -1],
-		["Assistenza clienti", "care", -1], ["Acquisizione clienti", "cac", -1], ["Personale", "staff", -1], ["Marketing", "marketing", -1],
+		["Assistenza clienti", "care", -1], ["Acquisizione clienti", "cac", -1], ["Commissioni rivenditori", "dealer", -1],
+		["Personale", "staff", -1], ["IT e billing", "it", -1], ["Canoni regolatori", "reg_fee", -1], ["Marketing", "marketing", -1],
 		["Sede centrale", "hq", -1], ["EBITDA", "ebitda", 2], ["Ammortamenti", "dep", -1], ["Interessi passivi", "interest", -1],
 		["Imposte (IRES 24%)", "tax", -1], ["UTILE NETTO", "net_income", 2]]
 	for l in lines:

@@ -11,6 +11,7 @@ const CONTRACT_PREF := {
 }
 const BASE_CHURN := {"prepaid": 0.026, "postpaid": 0.012}
 const ADOPTION_RATE := 0.30
+const COV_UTIL_W := 0.45
 
 
 static func offer_gen(offer: Dictionary) -> int:
@@ -38,7 +39,9 @@ static func utility(mk, offer: Dictionary, seg_id: String, year_f: float) -> flo
 	var aw: float = mk.op_awareness(op)
 	# sensibilità al prezzo relativa al potere d'acquisto locale
 	var u := -float(seg["price_w"]) * float(offer["price"]) / maxf(mk.price_level, 0.03) + dv + vv
-	u += float(seg["cov_w"]) * cov + float(seg["q_w"]) * q + float(seg["brand_w"]) * aw
+	# la copertura conta qui solo per la mobilità (fuori casa): la raggiungibilità
+	# del cliente è già nel fattore di disponibilità di step_month.
+	u += COV_UTIL_W * float(seg["cov_w"]) * cov + float(seg["q_w"]) * q + float(seg["brand_w"]) * aw
 	u += CONTRACT_PREF[seg_id][offer["contract"]]
 	return u
 
@@ -71,7 +74,7 @@ static func step_month(mk) -> Dictionary:
 		var denom := 0.0
 		var expw := {}
 		for o in active:
-			var avail: float = pow(maxf(mk.op_coverage(o["op"], offer_gen(o)), 0.0), 0.7)
+			var avail: float = clampf(mk.op_coverage(o["op"], offer_gen(o)), 0.0, 1.0)
 			var e: float = exp(clampf(float(utils[o["id"]]) - best_u, -40.0, 0.0)) * avail
 			expw[o["id"]] = e
 			denom += e

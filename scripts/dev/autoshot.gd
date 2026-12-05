@@ -6,6 +6,11 @@ var out := "res://shots"
 
 func _shot(name: String) -> void:
 	await get_tree().process_frame
+	for i in 300:
+		await get_tree().process_frame
+		if Game.geo.pending_tiles() == 0:
+			break
+	await get_tree().process_frame
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(out + "/" + name + ".png")

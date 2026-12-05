@@ -69,8 +69,8 @@ func _make_competitors() -> void:
 	var n := 3 if total_pop > 4e6 else 2
 	var roles := [
 		{"delay": 0.0, "price_factor": 1.12, "quality": 0.88, "awareness": 0.92, "maxcov": 0.99, "founded_off": -30},
-		{"delay": 1.5, "price_factor": 1.0, "quality": 0.84, "awareness": 0.55, "maxcov": 0.97, "founded_off": 2},
-		{"delay": 3.0, "price_factor": 0.9, "quality": 0.80, "awareness": 0.35, "maxcov": 0.95, "founded_off": 7},
+		{"delay": 1.5, "price_factor": 0.95, "quality": 0.85, "awareness": 0.55, "maxcov": 0.97, "founded_off": 2},
+		{"delay": 3.0, "price_factor": 0.86, "quality": 0.80, "awareness": 0.25, "maxcov": 0.95, "founded_off": 7},
 	]
 	for i in n:
 		var nm := ""
@@ -296,16 +296,27 @@ func player_offers() -> Array:
 
 func competitors_ai(rng_g: RandomNumberGenerator) -> void:
 	var tot := total_subs()
-	for c in competitors:
+	const ROLE_W := [1.45, 1.0, 0.7]
+	var wsum := 0.0
+	for i in competitors.size():
+		if op_active(competitors[i]["id"]):
+			wsum += ROLE_W[mini(i, 2)]
+	var rest := 1.0 - (0.0 if tot <= 0.0 else op_subs("player") / tot)
+	for i in competitors.size():
+		var c: Dictionary = competitors[i]
 		var share := 0.0 if tot <= 0.0 else op_subs(c["id"]) / tot
 		var prev: float = c.get("last_share", share)
-		if share < prev - 0.0005:
-			c["price_factor"] = maxf(0.72, c["price_factor"] * 0.994)
-		elif share > prev + 0.0005:
-			c["price_factor"] = minf(1.3, c["price_factor"] * 1.002)
+		# quota "giusta" secondo il ruolo: l'incumbent difende un premio, gli altri inseguono
+		var target: float = rest * ROLE_W[mini(i, 2)] / maxf(wsum, 0.01)
+		if share < target * 0.92 and share <= prev + 0.0002:
+			c["price_factor"] = maxf(0.75, c["price_factor"] * 0.995)
+		elif share > target * 1.08:
+			c["price_factor"] = minf(1.25, c["price_factor"] * 1.001)
 		c["last_share"] = share
 		c["quality"] = clampf(c["quality"] + rng_g.randf_range(-0.004, 0.0045), 0.65, 0.96)
-		c["awareness"] = clampf(c["awareness"] + 0.002 * (1.0 - c["awareness"]), 0.0, 0.97)
+		# gli sfidanti investono in marketing finché non raggiungono la notorietà dell'incumbent
+		var push := 0.011 if c["id"] != "c0" and year_f() >= float(c["founded"]) else 0.002
+		c["awareness"] = clampf(c["awareness"] + push * (1.0 - c["awareness"]), 0.0, 0.95)
 
 
 func to_dict() -> Dictionary:

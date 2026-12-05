@@ -63,6 +63,9 @@ func refresh() -> void:
 		cells.append(Defs.fmt_pct(mk.op_quality(op), 0))
 		cells.append(Defs.fmt_pct(mk.op_awareness(op), 0))
 		pv.add_child(UI.table_row(cells, w, false, [mk.op_color(op)]))
+	for c in mk.competitors:
+		if not mk.op_active(c["id"]) and float(c["founded"]) > yf:
+			pv.add_child(UI.label("In arrivo: %s ha ottenuto la licenza e prevede di lanciare il servizio nel %d." % [c["name"], int(c["founded"])], 12, UI.AMBER))
 	# storico quote
 	if mk.history.size() >= 2:
 		var ch := LineChart.new()
@@ -71,7 +74,10 @@ func refresh() -> void:
 		ch.fmt = func(v: float) -> String: return Defs.fmt_pct(v, 0)
 		var series := [{"name": Game.company["name"], "color": Game.company["color"], "values": mk.history.map(func(h): return h["share"])}]
 		for c in mk.competitors:
-			series.append({"name": c["name"], "color": c["color"], "values": mk.history.map(func(h): return float(h["shares"].get(c["id"], 0.0)))})
+			var vals: Array = mk.history.map(func(h): return float(h["shares"].get(c["id"], 0.0)))
+			if vals.max() <= 0.0005:
+				continue  # operatore non ancora sul mercato
+			series.append({"name": c["name"], "color": c["color"], "values": vals})
 		ch.set_data(series, _year_labels(mk.history))
 		_v.add_child(ch)
 	# segmenti

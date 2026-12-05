@@ -30,6 +30,10 @@ var _data_cache := {}      # key -> {elev: PackedByteArray, pop: PackedFloat32Ar
 var _data_lru: Array = []
 var _render_cache := {}    # key -> ImageTexture
 var _render_lru: Array = []
+var _render_pending := {}  # key -> true (decodifica in corso su thread)
+var _render_mutex := Mutex.new()
+var _render_done: Array = []  # [key, Image] pronti per l'upload sul thread principale
+signal tiles_loaded
 
 
 func load_all() -> bool:
@@ -275,6 +279,55 @@ func render_tile(tx: int, ty: int) -> Texture2D:
 	if _render_lru.size() > MAX_RENDER_TILES:
 		_render_cache.erase(_render_lru.pop_front())
 	return tex
+
+
+## Versione asincrona: ritorna la texture se pronta, altrimenti avvia la decodifica
+## in un thread di lavoro e ritorna null (la mappa mostra la panoramica nel frattempo).
+func render_tile_async(tx: int, ty: int) -> Texture2D:
+	var key := tx + ty * TW
+	if _render_cache.has(key):
+		_render_lru.erase(key)
+		_render_lru.append(key)
+		return _render_cache[key]
+	if not tile_exists.has(key) or _render_pending.has(key):
+		return null
+	_render_pending[key] = true
+	var path := "%s/tiles/r_%d_%d.png" % [base_dir, tx, ty]
+	WorkerThreadPool.add_task(_decode_render.bind(key, path), false, "tile")
+	return null
+
+
+func _decode_render(key: int, path: String) -> void:
+	var img := Image.new()
+	var ok := img.load_png_from_buffer(FileAccess.get_file_as_bytes(path)) == OK
+	_render_mutex.lock()
+	_render_done.append([key, img if ok else null])
+	_render_mutex.unlock()
+
+
+## Da chiamare ogni frame dal thread principale: carica in GPU i tasselli decodificati.
+func poll_loaded() -> bool:
+	_render_mutex.lock()
+	var done := _render_done
+	_render_done = []
+	_render_mutex.unlock()
+	if done.is_empty():
+		return false
+	for d in done:
+		var key: int = d[0]
+		_render_pending.erase(key)
+		if d[1] == null:
+			continue
+		_render_cache[key] = ImageTexture.create_from_image(d[1])
+		_render_lru.append(key)
+		if _render_lru.size() > MAX_RENDER_TILES:
+			_render_cache.erase(_render_lru.pop_front())
+	tiles_loaded.emit()
+	return true
+
+
+func pending_tiles() -> int:
+	return _render_pending.size()
 
 
 func has_tile(tx: int, ty: int) -> bool:

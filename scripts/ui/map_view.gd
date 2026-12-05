@@ -53,6 +53,11 @@ func _ready() -> void:
 	resized.connect(_on_resized)
 
 
+func _process(_dt: float) -> void:
+	if geo != null and is_visible_in_tree() and geo.poll_loaded():
+		_tile_layer.queue_redraw()
+
+
 func _make_layer(cb: Callable, mat: Material) -> Control:
 	var c := Control.new()
 	c.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -199,7 +204,7 @@ func _draw_tiles(c: Control) -> void:
 			var tx := posmod(txr, WorldData.TW)
 			if not geo.has_tile(tx, ty):
 				continue
-			var tex := geo.render_tile(tx, ty)
+			var tex := geo.render_tile_async(tx, ty)
 			if tex == null:
 				continue
 			var p := world_to_screen(Vector2(txr * TILE, ty * TILE))

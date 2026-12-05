@@ -586,7 +586,14 @@ func _finance_country(mk: CountryMarket, mres: Dictionary) -> Dictionary:
 			post += ga
 	var pl_ := mk.price_level
 	var cl := mk.cost_level
-	var ic_in := subs * 1.1 * pl_
+	# interconnessione: tariffa di terminazione per minuto, in calo con la regolazione.
+	# Il traffico verso/da altre reti cresce quanto più piccola è la tua quota.
+	var yf := year_f()
+	var term := maxf(0.20 * exp(-(yf - mk.tech_year("2G") - 3.0) * 0.14), 0.007) * pl_ / 0.84
+	term = minf(term, 0.22 * pl_ / 0.84)
+	var vmin := Defs.voice_demand_min(yf)
+	var offnet := 1.0 - mk.market_share("player") * 0.8
+	var ic_in := subs * vmin * 0.75 * offnet * term
 	var site_opex := 0.0
 	var n_sites := 0
 	for s in sites:
@@ -604,17 +611,22 @@ func _finance_country(mk: CountryMarket, mres: Dictionary) -> Dictionary:
 	var spectrum_fee := 0.0
 	for b in mk.holdings["player"]:
 		spectrum_fee += float(mk.holdings["player"][b]) * mk.band_price(b, float(mk.band_year(b))) * 0.004 / 12.0
-	var ic_out := subs * 1.5 * pl_
-	var care := subs * 0.85 * cl
-	var cac := (pre * 22.0 + post * 95.0) * pl_
-	var staff := (90000.0 + n_sites * 420.0 + subs * 0.32) * cl
+	var ic_out := subs * vmin * 0.70 * offnet * term
+	var care := subs * 1.9 * cl
+	var cac := (pre * 38.0 + post * 165.0) * pl_
+	var staff := (90000.0 + n_sites * 450.0 + subs * 1.5) * cl
+	var it_cost := (40000.0 + subs * 0.7) * cl
+	var dealer := 0.0
+	for o in mk.player_offers():
+		dealer += Market.offer_subs(o) * float(o["price"]) * (0.075 if o["contract"] == "prepaid" else 0.025)
+	var reg_fee := rev * 0.025
 	var mkt := mk.marketing_budget
-	var opex := site_opex + spectrum_fee + ic_out + care + cac + staff + mkt
+	var opex := site_opex + spectrum_fee + ic_out + care + cac + staff + mkt + it_cost + dealer + reg_fee
 	var revenue := rev + ic_in
 	var mkt_scale := maxf(1e6 * pl_ * clampf(mk.total_pop / 30e6, 0.15, 5.0), 1.0)
 	mk.awareness = clampf(mk.awareness + (mkt / mkt_scale) * 0.035 * (1.0 - mk.awareness) - 0.004 * mk.awareness + net.country_cov_upto(mk.cid, 3) * 0.002, 0.0, 0.97)
 	mk.last_pl = {"revenue": revenue, "rev_services": rev, "ic_in": ic_in, "site_opex": site_opex, "spectrum_fee": spectrum_fee,
-		"ic_out": ic_out, "care": care, "cac": cac, "staff": staff, "marketing": mkt, "opex": opex, "ebitda": revenue - opex,
+		"ic_out": ic_out, "care": care, "cac": cac, "staff": staff, "it": it_cost, "dealer": dealer, "reg_fee": reg_fee, "term_rate": term, "marketing": mkt, "opex": opex, "ebitda": revenue - opex,
 		"gross_adds": pre + post, "subs": subs, "arpu": 0.0 if subs <= 0.0 else rev / subs}
 	return mk.last_pl
 
