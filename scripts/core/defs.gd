@@ -102,7 +102,10 @@ static func sim_penetration(year_f: float) -> float:
 static func data_demand_gb(year_f: float) -> float:
 	if year_f < 2001.0:
 		return 0.0
-	return clampf(0.004 * exp(0.40 * (year_f - 2001.0)), 0.0, 60.0)
+	# crescita esponenziale (~+49%/anno) fino al 2019, poi rallenta come nei mercati reali
+	var y := year_f - 2001.0
+	var e := 0.40 * minf(y, 18.0) + 0.22 * clampf(y - 18.0, 0.0, 6.0) + 0.14 * maxf(y - 24.0, 0.0)
+	return clampf(0.004 * exp(e), 0.0, 150.0)
 
 
 ## Minuti voce medi mensili per utente.
