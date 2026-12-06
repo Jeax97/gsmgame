@@ -429,7 +429,8 @@ Siti	Sites
 Copertura popolazione (outdoor / indoor)	Population coverage (outdoor / indoor)
 Cella 30\" · %.2f km²	30\" cell · %.2f km²
 Coordinate	Coordinates
-Quota	Elevation
+Quota	Share
+Altitudine	Elevation
 Densità	Density
 Morfologia	Land use
 Segnale ricevuto (best server)	Received signal (best server)
@@ -668,3 +669,4 @@ chiuso	closed
 Accetta	Accept
 Rifiuta	Decline
 scade tra %d mesi	expires in %d months
+Area coperta (%s)	Area covered (%s)

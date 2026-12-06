@@ -78,6 +78,11 @@ func _ready() -> void:
 	mp._refresh_inspector()
 	await _shot("05_milano_carico")
 	mp._set_layer("best")
+	# accordi MVNO di esempio: uno attivo e una proposta in attesa
+	mk.mvnos.append({"id": "mvA", "name": "Lumo Mobile", "kind": "catena di supermercati", "status": "active", "subs": 84000.0, "target": 420000.0,
+		"rate": 8.9, "months": 41, "expires": 0, "renewal": false})
+	mk.mvnos.append({"id": "mvB", "name": "Pixa", "kind": "marchio giovane digitale", "status": "offer", "subs": 0.0, "target": 610000.0,
+		"rate": 7.4, "months": 48, "expires": Game.month_index() + 2, "renewal": false})
 	for t in ["network", "spectrum", "market", "finance", "world", "board", "news", "help"]:
 		gs.show_tab(t)
 		await _shot("06_" + t)

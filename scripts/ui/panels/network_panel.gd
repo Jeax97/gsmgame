@@ -32,6 +32,10 @@ func refresh() -> void:
 	g.add_theme_constant_override("v_separation", 12)
 	_v.add_child(g)
 	var q := net.country_quality(cid)
+	var best_t := "2G"
+	for t in Defs.GEN_ORDER:
+		if net.country_area_km2(cid, t) > 0.0:
+			best_t = t
 	var cards := [
 		["Siti in esercizio", str(on), Defs.t("%d in costruzione · %d guasti") % [building, down], UI.TEXT],
 		["Qualità percepita", Defs.fmt_pct(q, 0), "indice di soddisfazione rete", UI.GREEN if q > 0.8 else (UI.AMBER if q > 0.6 else UI.RED)],
@@ -40,7 +44,7 @@ func refresh() -> void:
 		["Capacità totale", Defs.t("%s Mbps") % Defs.fmt_int(net.country_kpi(cid, "capacity")), "somma delle celle", UI.TEXT],
 		["Traffico ora di punta", Defs.t("%s Mbps") % Defs.fmt_int(net.country_kpi(cid, "demand")), "domanda offerta alla rete", UI.TEXT],
 		["Siti congestionati", str(int(net.country_kpi(cid, "congested"))), "utilizzo > 90%", UI.RED if net.country_kpi(cid, "congested") > 0 else UI.TEXT],
-		["Area coperta (4G)", "%s km²" % Defs.fmt_int(net.country_area_km2(cid, "4G")), "2G: %s km²" % Defs.fmt_int(net.country_area_km2(cid, "2G")), UI.TEXT],
+		[Defs.t("Area coperta (%s)") % best_t, "%s km²" % Defs.fmt_int(net.country_area_km2(cid, best_t)), "" if best_t == "2G" else "2G: %s km²" % Defs.fmt_int(net.country_area_km2(cid, "2G")), UI.TEXT],
 	]
 	for c in cards:
 		var k := UI.kpi(c[0], c[1], c[2], c[3])

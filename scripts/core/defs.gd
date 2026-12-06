@@ -120,19 +120,24 @@ static func is_english() -> bool:
 
 
 ## Carica le traduzioni da res://i18n/<lingua>.tsv e imposta la lingua.
+static var _translations := {}
+
 static func setup_language(lang: String) -> void:
-	for code in ["en"]:
-		var path := "res://i18n/%s.tsv" % code
-		if not FileAccess.file_exists(path):
-			continue
+	# l'italiano è la lingua delle chiavi: nessuna traduzione caricata (altrimenti Godot ripiega sull'inglese)
+	for code in _translations:
+		TranslationServer.remove_translation(_translations[code])
+	_translations.clear()
+	var path := "res://i18n/%s.tsv" % lang
+	if lang != "it" and FileAccess.file_exists(path):
 		var tr := Translation.new()
-		tr.locale = code
+		tr.locale = lang
 		for line in FileAccess.get_file_as_string(path).split("\n"):
 			if line.begins_with("#") or not line.contains("\t"):
 				continue
 			var parts := line.split("\t")
 			tr.add_message(parts[0].c_unescape(), parts[1].c_unescape())
 		TranslationServer.add_translation(tr)
+		_translations[lang] = tr
 	TranslationServer.set_locale(lang)
 
 

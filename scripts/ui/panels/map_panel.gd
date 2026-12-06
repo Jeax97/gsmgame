@@ -397,7 +397,7 @@ func _cell_inspector(gx: int, gy: int) -> void:
 	_inspector.add_child(UI.title(String(city.get("n", geo.country_name(cid))), 18))
 	_row(_inspector, "Paese", geo.country_name(cid))
 	_row(_inspector, "Coordinate", "%.4f, %.4f" % [lat, lon])
-	_row(_inspector, "Quota", "%d m" % int(geo.elev(gx, gy)))
+	_row(_inspector, "Altitudine", "%d m" % int(geo.elev(gx, gy)))
 	_row(_inspector, "Densità", "%s ab/km²" % Defs.fmt_int(geo.density(gx, gy)))
 	_row(_inspector, "Morfologia", Defs.CLUTTER_NAMES[geo.clutter(gx, gy)])
 	_inspector.add_child(UI.hsep())

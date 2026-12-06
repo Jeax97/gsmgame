@@ -26,7 +26,7 @@ func _draw() -> void:
 	var font := UI.font_regular
 	var mono := UI.font_mono
 	if title != "":
-		draw_string(UI.font_semibold, Vector2(12, 20), title.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.DIM)
+		draw_string(UI.font_semibold, Vector2(12, 20), Defs.t(title).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.DIM)
 	var plot := Rect2(Vector2(64, 32), size - Vector2(80, 58))
 	var n := 0
 	var vmin := 0.0 if y_min_zero else 1e30
