@@ -31,7 +31,17 @@ Fondi un operatore mobile in uno dei ~200 paesi del mondo, a partire dal 1995 (G
 - **Fine mandato**: voto da E a S in base al rendimento annuo composto per l'azionista, più albo d'oro e 22 traguardi.
 - **Espansione internazionale**: licenze in altri paesi, ciascuno con prezzi, costi e ritardo tecnologico propri.
 
-## Avvio
+## Scaricare e giocare (Release)
+
+Dalla pagina **Releases** del repository scarica il pacchetto del tuo sistema e i dati del mondo (`Frequenza-…-data-world.zip`, circa 1,1 GB, uguale per tutti i sistemi).
+
+| Sistema | Installazione |
+|---|---|
+| Windows | estrai `Frequenza-…-windows-x64.zip` in una cartella ed estrai lì anche i dati, così che accanto a `Frequenza.exe` ci sia `data/world/` |
+| Linux | come sopra, accanto a `Frequenza.x86_64` (se serve: `chmod +x Frequenza.x86_64`) |
+| macOS | estrai `Frequenza.app` e metti la cartella `data/world/` accanto all'app. Al primo avvio: tasto destro sull'app → Apri, perché la build non è firmata |
+
+## Avvio dal sorgente
 
 1. Genera i dati geografici, che non sono nel repository perché pesano circa 1 GB:
    ```

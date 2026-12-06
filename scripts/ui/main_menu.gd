@@ -88,7 +88,7 @@ func _ready() -> void:
 	foot.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	foot.position = Vector2(24, -30)
 	add_child(foot)
-	var ver := UI.label("v0.3 alpha", 11, UI.FAINT, UI.font_mono)
+	var ver := UI.label("v0.4 alpha", 11, UI.FAINT, UI.font_mono)
 	ver.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	ver.position = Vector2(-120, -30)
 	add_child(ver)

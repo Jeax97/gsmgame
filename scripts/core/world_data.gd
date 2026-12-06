@@ -55,6 +55,7 @@ func _resolve_dir() -> String:
 	var candidates := [
 		OS.get_executable_path().get_base_dir() + "/data/world",
 		OS.get_executable_path().get_base_dir() + "/../Resources/data/world",  # bundle macOS
+		OS.get_executable_path().get_base_dir() + "/../../../data/world",  # macOS: cartella data accanto a Frequenza.app
 		ProjectSettings.globalize_path("res://data/world"),
 		"res://data/world",
 	]
