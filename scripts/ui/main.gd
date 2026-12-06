@@ -7,6 +7,11 @@ var _current: Control
 func _ready() -> void:
 	theme = UI.theme()
 	Settings.load_settings()
+	var lang := String(Settings.get_value("lang"))
+	var li := OS.get_cmdline_user_args().find("--lang")
+	if li >= 0:
+		lang = OS.get_cmdline_user_args()[li + 1]
+	Defs.setup_language(lang)
 	Settings.apply()
 	var args := OS.get_cmdline_user_args()
 	if "--perftest" in args:

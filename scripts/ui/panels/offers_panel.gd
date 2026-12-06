@@ -22,7 +22,7 @@ func refresh() -> void:
 	UI.clear(_v)
 	_f.clear()
 	var mk: CountryMarket = Game.ensure_market(screen.cid)
-	UI.header(_v, "Offerte commerciali — %s" % mk.name, "Prezzi in euro al mese. Il mercato sceglie in base a prezzo, bundle, copertura, qualità e notorietà del marchio.")
+	UI.header(_v, Defs.t("Offerte commerciali — %s") % mk.name, "Prezzi in euro al mese. Il mercato sceglie in base a prezzo, bundle, copertura, qualità e notorietà del marchio.")
 	if not mk.entered:
 		_v.add_child(UI.label("Serve la licenza di operatore in questo paese (scheda Espansione).", 13, UI.AMBER))
 		_competitor_table(mk)
@@ -59,16 +59,16 @@ func _offer_card(mk: CountryMarket, o: Dictionary) -> Control:
 	h.add_child(UI.label("/mese", 12, UI.DIM))
 	v.add_child(h)
 	var b := UI.hbox(18)
-	b.add_child(UI.label("Minuti: %s" % ("illimitati" if o["minutes"] < 0 else Defs.fmt_int(o["minutes"])), 13))
-	b.add_child(UI.label("SMS: %s" % ("illimitati" if o["sms"] < 0 else str(o["sms"])), 13))
-	b.add_child(UI.label("Dati: %s" % ("illimitati" if o["gb"] < 0 else ("%.2f GB" % o["gb"] if o["gb"] < 1.0 else "%.0f GB" % o["gb"])), 13))
+	b.add_child(UI.label(Defs.t("Minuti: %s") % ("illimitati" if o["minutes"] < 0 else Defs.fmt_int(o["minutes"])), 13))
+	b.add_child(UI.label(Defs.t("SMS: %s") % ("illimitati" if o["sms"] < 0 else str(o["sms"])), 13))
+	b.add_child(UI.label(Defs.t("Dati: %s") % ("illimitati" if o["gb"] < 0 else ("%.2f GB" % o["gb"] if o["gb"] < 1.0 else "%.0f GB" % o["gb"])), 13))
 	v.add_child(b)
 	var subs := Market.offer_subs(o)
 	var s := UI.hbox(18)
-	s.add_child(UI.mono("%s clienti" % Defs.fmt_int(subs), 13, UI.ACCENT))
-	s.add_child(UI.mono("%s/mese" % Defs.fmt_money(subs * float(o["price"])), 13, UI.GREEN))
+	s.add_child(UI.mono(Defs.t("%s clienti") % Defs.fmt_int(subs), 13, UI.ACCENT))
+	s.add_child(UI.mono(Defs.t("%s/mese") % Defs.fmt_money(subs * float(o["price"])), 13, UI.GREEN))
 	for seg in Defs.SEGMENTS:
-		s.add_child(UI.label("%s %s" % [Defs.SEGMENTS[seg]["label"], Defs.fmt_int(o["subs"].get(seg, 0.0))], 12, UI.DIM))
+		s.add_child(UI.label("%s %s" % [Defs.t(Defs.SEGMENTS[seg]["label"]), Defs.fmt_int(o["subs"].get(seg, 0.0))], 12, UI.DIM))
 	s.add_child(UI.spacer())
 	s.add_child(UI.button("Modifica", func():
 		_editing = o
@@ -138,7 +138,7 @@ func _build_editor(parent: Control, mk: CountryMarket) -> void:
 	_f["gb"] = _spin(-1.0, 1000.0, 0.05, e.get("gb", 1.0), " GB")
 	g.add_child(UI.label("Dati (-1 = illimitati)", 13, UI.DIM)); g.add_child(_f["gb"])
 	var need := mk.data_demand_gb(Game.year_f())
-	v.add_child(UI.label("Fabbisogno medio di mercato: %s min voce · %s GB dati al mese" % [Defs.fmt_int(Defs.voice_demand_min(Game.year_f())), "%.2f" % need], 12, UI.FAINT))
+	v.add_child(UI.label(Defs.t("Fabbisogno medio di mercato: %s min voce · %s GB dati al mese") % [Defs.fmt_int(Defs.voice_demand_min(Game.year_f())), "%.2f" % need], 12, UI.FAINT))
 	v.add_child(UI.hsep())
 	v.add_child(UI.caption("Quota di scelta stimata tra i nuovi clienti"))
 	_preview = UI.vbox(4)
@@ -189,10 +189,10 @@ func _update_preview() -> void:
 				best_name = o["name"]
 		var share := 0.0 if den <= 0.0 else exp(clampf(u_me, -50, 50)) * a_me / den
 		var col := UI.GREEN if share > 0.2 else (UI.AMBER if share > 0.05 else UI.RED)
-		_preview.add_child(UI.table_row([Defs.SEGMENTS[seg]["label"], Defs.fmt_pct(share, 1), "%.2f" % u_me, "%s (%.2f)" % [best_name, best_u]], w, false, [null, col, null, UI.DIM]))
+		_preview.add_child(UI.table_row([Defs.t(Defs.SEGMENTS[seg]["label"]), Defs.fmt_pct(share, 1), "%.2f" % u_me, "%s (%.2f)" % [best_name, best_u]], w, false, [null, col, null, UI.DIM]))
 	var cov := mk.op_coverage("player", Market.offer_gen(cand))
 	if cov < 0.3:
-		_preview.add_child(UI.label("La tua copertura (%s) limita fortemente le vendite: chi non è coperto non può abbonarsi." % Defs.fmt_pct(cov, 0), 12, UI.AMBER))
+		_preview.add_child(UI.label(Defs.t("La tua copertura (%s) limita fortemente le vendite: chi non è coperto non può abbonarsi.") % Defs.fmt_pct(cov, 0), 12, UI.AMBER))
 
 
 func _save() -> void:
@@ -202,7 +202,7 @@ func _save() -> void:
 		spec["name"] = "Offerta"
 	if _editing.is_empty():
 		Game.create_offer(mk, spec)
-		Game.add_log("%s: lanciata l'offerta '%s' a € %.2f/mese." % [mk.name, spec["name"], spec["price"]], "info")
+		Game.add_log(Defs.t("%s: lanciata l'offerta '%s' a € %.2f/mese.") % [mk.name, spec["name"], spec["price"]], "info")
 	else:
 		Game.update_offer(_editing, spec)
 	_editing = {}

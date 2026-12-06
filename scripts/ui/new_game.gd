@@ -243,9 +243,9 @@ func _update_info() -> void:
 	var rows := [
 		["Popolazione (GHSL 2020)", Defs.fmt_int(mk.total_pop)],
 		["PIL pro capite", "$ " + Defs.fmt_int(gdppc)],
-		["Livello prezzi mobile", "%.0f%% del riferimento UE" % (pl * 100.0)],
+		["Livello prezzi mobile", Defs.t("%.0f%% del riferimento UE") % (pl * 100.0)],
 		["Fascia di reddito", inc.substr(3) if inc.length() > 3 else "n/d"],
-		["Ritardo tecnologico", "nessuno" if delay < 0.25 else "%.1f anni" % delay],
+		["Ritardo tecnologico", "nessuno" if delay < 0.25 else Defs.t("%.1f anni") % delay],
 		["Capitale iniziale", Defs.fmt_money(cash)],
 	]
 	for r in rows:

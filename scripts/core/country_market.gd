@@ -100,7 +100,7 @@ func _make_competitors() -> void:
 			if not used.has(nm):
 				break
 		used[nm] = true
-		nm += OP_SUFFIX[rng.randi() % OP_SUFFIX.size()]
+		nm += Defs.t(OP_SUFFIX[rng.randi() % OP_SUFFIX.size()])
 		if i == 0:
 			nm = nm.split(" ")[0] + " " + name.split(" ")[0]
 		var r: Dictionary = roles[i]
@@ -243,11 +243,11 @@ func refresh_competitor_offers(yf: float) -> void:
 			continue
 		var cname: String = competitor(o["op"])["name"]
 		if String(o["tech"]) != old_t and Defs.gen_index(o["tech"]) > Defs.gen_index(old_t):
-			notes[cname + "t"] = "%s lancia le prime offerte %s: \"%s\" a %s/mese." % [cname, Defs.TECHS[o["tech"]]["name"], o["name"], Defs.fmt_money(o["price"], 2)]
+			notes[cname + "t"] = Defs.t("%s lancia le prime offerte %s: \"%s\" a %s/mese.") % [cname, Defs.TECHS[o["tech"]]["name"], o["name"], Defs.fmt_money(o["price"], 2)]
 		elif float(o["price"]) < old_p * 0.93:
-			notes[cname + "p"] = "%s taglia i prezzi: \"%s\" passa da %s a %s/mese." % [cname, o["name"], Defs.fmt_money(old_p, 2), Defs.fmt_money(o["price"], 2)]
+			notes[cname + "p"] = Defs.t("%s taglia i prezzi: \"%s\" passa da %s a %s/mese.") % [cname, o["name"], Defs.fmt_money(old_p, 2), Defs.fmt_money(o["price"], 2)]
 		elif float(o["price"]) > old_p * 1.07:
-			notes[cname + "r"] = "%s rincara: \"%s\" ora costa %s/mese." % [cname, o["name"], Defs.fmt_money(o["price"], 2)]
+			notes[cname + "r"] = Defs.t("%s rincara: \"%s\" ora costa %s/mese.") % [cname, o["name"], Defs.fmt_money(o["price"], 2)]
 	for k in notes:
 		Game.add_log("%s: %s" % [name, notes[k]], "comp")
 

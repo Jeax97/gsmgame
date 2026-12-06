@@ -15,7 +15,7 @@ func refresh() -> void:
 	var mk: CountryMarket = Game.ensure_market(cid)
 	var net := Game.net
 	var mine := Game.sites_in(cid)
-	UI.header(_v, "Rete radio — %s" % mk.name, "Indicatori di rete nell'ora di punta e registro dei siti")
+	UI.header(_v, Defs.t("Rete radio — %s") % mk.name, "Indicatori di rete nell'ora di punta e registro dei siti")
 	var on := 0
 	var building := 0
 	var down := 0
@@ -33,12 +33,12 @@ func refresh() -> void:
 	_v.add_child(g)
 	var q := net.country_quality(cid)
 	var cards := [
-		["Siti in esercizio", str(on), "%d in costruzione · %d guasti" % [building, down], UI.TEXT],
+		["Siti in esercizio", str(on), Defs.t("%d in costruzione · %d guasti") % [building, down], UI.TEXT],
 		["Qualità percepita", Defs.fmt_pct(q, 0), "indice di soddisfazione rete", UI.GREEN if q > 0.8 else (UI.AMBER if q > 0.6 else UI.RED)],
-		["Throughput medio", "%.2f Mbps" % net.country_kpi(cid, "tput"), "per utente attivo, ora di punta", UI.ACCENT],
+		["Throughput medio", Defs.t("%.2f Mbps") % net.country_kpi(cid, "tput"), "per utente attivo, ora di punta", UI.ACCENT],
 		["Tasso di caduta", Defs.fmt_pct(net.country_kpi(cid, "drop"), 2), "drop call rate", UI.TEXT],
-		["Capacità totale", "%s Mbps" % Defs.fmt_int(net.country_kpi(cid, "capacity")), "somma delle celle", UI.TEXT],
-		["Traffico ora di punta", "%s Mbps" % Defs.fmt_int(net.country_kpi(cid, "demand")), "domanda offerta alla rete", UI.TEXT],
+		["Capacità totale", Defs.t("%s Mbps") % Defs.fmt_int(net.country_kpi(cid, "capacity")), "somma delle celle", UI.TEXT],
+		["Traffico ora di punta", Defs.t("%s Mbps") % Defs.fmt_int(net.country_kpi(cid, "demand")), "domanda offerta alla rete", UI.TEXT],
 		["Siti congestionati", str(int(net.country_kpi(cid, "congested"))), "utilizzo > 90%", UI.RED if net.country_kpi(cid, "congested") > 0 else UI.TEXT],
 		["Area coperta (4G)", "%s km²" % Defs.fmt_int(net.country_area_km2(cid, "4G")), "2G: %s km²" % Defs.fmt_int(net.country_area_km2(cid, "2G")), UI.TEXT],
 	]
@@ -63,13 +63,51 @@ func refresh() -> void:
 		for it in plan["items"]:
 			nsites[it["site"]["id"]] = true
 			nunits += int(it["add"])
-		pv.add_child(UI.label("%d siti carichi: servono %d TRX/portanti aggiuntivi per scendere sotto il 75%% di carico. Costo stimato %s." % [nsites.size(), nunits, Defs.fmt_money(plan["cost"])], 13))
+		pv.add_child(UI.label(Defs.t("%d siti carichi: servono %d TRX/portanti aggiuntivi per scendere sotto il 75%% di carico. Costo stimato %s.") % [nsites.size(), nunits, Defs.fmt_money(plan["cost"])], 13))
 		pv.add_child(UI.label("Dove lo spettro non basta, sectorizza il sito (6 settori) o costruisci siti vicini.", 12, UI.FAINT))
 	ph.add_child(pv)
 	if not plan["items"].is_empty():
 		var bt := UI.accent_button("Potenzia capacità", func(): Game.apply_capacity_plan(cid))
 		bt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		ph.add_child(bt)
+	# pianificazione automatica: copertura e rollout
+	if mk.entered:
+		var ap := UI.panel(UI.PANEL2, 14)
+		_v.add_child(ap)
+		var av := UI.vbox(8)
+		ap.add_child(av)
+		av.add_child(UI.caption("Pianificazione automatica"))
+		var radios := Game.coverage_radios(cid)
+		var ch := UI.hbox(8)
+		av.add_child(ch)
+		ch.add_child(UI.label("Piano di copertura", 13, UI.TEXT, UI.font_semibold))
+		if radios.is_empty():
+			ch.add_child(UI.label("Serve spettro utilizzabile.", 13, UI.FAINT))
+		else:
+			ch.add_child(UI.label(Defs.t("tralicci macro con %s nelle città più popolose ancora scoperte") % ", ".join(radios.map(func(b): return Defs.t(Defs.BANDS[b]["label"]))), 12, UI.DIM))
+			ch.add_child(UI.spacer())
+			for n in [10, 25, 50]:
+				var est: float = Game.site_cost(cid, "macro", radios, "mw") * n
+				ch.add_child(UI.button(Defs.t("+%d siti") % n, func():
+					Game.apply_coverage_plan(cid, n)
+					refresh(), Defs.t("Costo stimato %s") % Defs.fmt_money(est)))
+		for b in Game.usable_bands(cid):
+			var rp := Game.rollout_plan(cid, b, 1000)
+			if rp["items"].is_empty():
+				continue
+			var rh := UI.hbox(8)
+			av.add_child(rh)
+			var t: String = Defs.BANDS[b]["tech"]
+			rh.add_child(UI.label(Defs.t("Rollout %s") % Defs.t(Defs.BANDS[b]["label"]), 13, Defs.TECHS[t]["color"], UI.font_semibold))
+			rh.add_child(UI.label(Defs.t("%d siti senza questa banda") % rp["items"].size(), 12, UI.DIM))
+			rh.add_child(UI.spacer())
+			for n in [10, 50, 200]:
+				if n > rp["items"].size() * 2 and n > 10:
+					continue
+				var cost := float(Defs.TECHS[t]["radio_cost"]) * mini(n, rp["items"].size())
+				rh.add_child(UI.button(Defs.t("ai %d più carichi") % n, func():
+					Game.apply_rollout(cid, b, n)
+					refresh(), Defs.t("Costo stimato %s") % Defs.fmt_money(cost)))
 	# copertura per tecnologia
 	var cp := UI.panel(UI.PANEL2, 14)
 	_v.add_child(cp)
@@ -100,7 +138,7 @@ func refresh() -> void:
 	_v.add_child(tp)
 	var tv := UI.vbox(4)
 	tp.add_child(tv)
-	tv.add_child(UI.caption("Registro siti (%d)" % mine.size()))
+	tv.add_child(UI.caption(Defs.t("Registro siti (%d)") % mine.size()))
 	var w := [130, 120, 110, 220, 90, 110, 110]
 	tv.add_child(UI.table_row(["Sito", "Tipo", "Stato", "Apparati", "Utenti", "Carico max", "Backhaul"], w, true))
 	tv.add_child(UI.hsep())
@@ -113,7 +151,7 @@ func refresh() -> void:
 			state = "%d gg" % s["build_left"]
 			sc = UI.AMBER
 		elif s.get("down", 0) > 0:
-			state = "guasto"
+			state = Defs.t("guasto")
 			sc = UI.RED
 		var bands := ", ".join(s["radios"].map(func(r): return "%s×%d" % [String(r["band"]), Network.radio_units(r)]))
 		var u: float = s.get("max_util", 0.0)

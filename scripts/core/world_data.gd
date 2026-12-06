@@ -66,8 +66,11 @@ func _resolve_dir() -> String:
 
 func _load_countries() -> void:
 	countries = JSON.parse_string(FileAccess.get_file_as_string(base_dir + "/countries.json"))
+	var en := Defs.is_english()
 	for c in countries:
 		c["id"] = int(c["id"])
+		if en and String(c.get("name_en", "")) != "":
+			c["name"] = c["name_en"]
 		country_by_id[c["id"]] = c
 		country_by_iso[c["iso2"]] = c
 

@@ -45,8 +45,8 @@ func _make_steps() -> Array:
 	var cid: int = Game.home_cid
 	var mk: CountryMarket = Game.market(cid)
 	return [
-		{"t": "Benvenuto in %s" % Game.company["name"], "tab": "",
-			"b": "Sei l'amministratore delegato di un nuovo operatore mobile in %s. In alto vedi cassa, debito, clienti, ricavi e la fiducia del consiglio di amministrazione. Il tempo è in pausa: lo avvii con i pulsanti velocità o con la barra spaziatrice." % mk.name},
+		{"t": Defs.t("Benvenuto in %s") % Game.company["name"], "tab": "",
+			"b": Defs.t("Sei l'amministratore delegato di un nuovo operatore mobile in %s. In alto vedi cassa, debito, clienti, ricavi e la fiducia del consiglio di amministrazione. Il tempo è in pausa: lo avvii con i pulsanti velocità o con la barra spaziatrice.") % mk.name},
 		{"t": "1. Acquista spettro", "tab": "spectrum",
 			"b": "Senza frequenze non puoi trasmettere. Apri la scheda Spettro e acquista almeno un blocco GSM 900 (ottima copertura) o DCS 1800 (più capacità, celle più piccole).",
 			"done": func(): return mk.holdings["player"].values().any(func(n): return int(n) > 0)},

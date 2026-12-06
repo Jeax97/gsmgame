@@ -68,29 +68,29 @@ func new_year_goals() -> void:
 	var q := metric("quality")
 	if years_in == 0 or cov < 0.6:
 		var t := clampf(cov + (0.10 if years_in == 0 else 0.07), 0.08, 0.95)
-		cands.append({"kind": "coverage", "label": "Copri il %s della popolazione di %s" % [Defs.fmt_pct(t, 0), Game.market(cid).name], "target": t})
+		cands.append({"kind": "coverage", "label": Defs.t("Copri il %s della popolazione di %s") % [Defs.fmt_pct(t, 0), Game.market(cid).name], "target": t})
 	# crescita richiesta: segue la crescita attesa del mercato (penetrazione) più un premio
 	var mk0: CountryMarket = Game.market(cid)
 	var pen_now: float = mk0.sim_penetration(Game.year_f())
 	var pen_next: float = mk0.sim_penetration(Game.year_f() + 1.0)
 	var mgrowth := clampf(pen_next / maxf(pen_now, 0.01) - 1.0, 0.0, 0.6)
 	var st := pop * 0.0008 if years_in == 0 else maxf(subs * (1.04 + mgrowth * 0.9), pop * 0.0008 * minf(years_in, 4))
-	cands.append({"kind": "subs", "label": "Raggiungi %s clienti" % Defs.fmt_int(snappedf(st, 1000.0)), "target": snappedf(st, 1000.0)})
+	cands.append({"kind": "subs", "label": Defs.t("Raggiungi %s clienti") % Defs.fmt_int(snappedf(st, 1000.0)), "target": snappedf(st, 1000.0)})
 	if years_in >= 1:
 		if eb < 0.0:
 			cands.append({"kind": "ebitda", "label": "Porta l'EBITDA mensile in positivo", "target": 0.0})
 		else:
 			var et := maxf(eb * (1.25 if years_in < 6 else 1.08), 1e5)
-			cands.append({"kind": "ebitda", "label": "EBITDA mensile di almeno %s" % Defs.fmt_money(et), "target": et})
+			cands.append({"kind": "ebitda", "label": Defs.t("EBITDA mensile di almeno %s") % Defs.fmt_money(et), "target": et})
 	if years_in >= 2 and share > 0.0:
 		var sh := share + maxf(0.004, share * 0.07)
-		cands.append({"kind": "share", "label": "Quota di mercato in %s del %s" % [Game.market(cid).name, Defs.fmt_pct(sh, 1)], "target": sh})
+		cands.append({"kind": "share", "label": Defs.t("Quota di mercato in %s del %s") % [Game.market(cid).name, Defs.fmt_pct(sh, 1)], "target": sh})
 	if years_in >= 1 and q < 0.76 and subs > 0.0:
 		var qt := clampf(snappedf(q + 0.08, 0.01), 0.6, 0.8)
-		cands.append({"kind": "quality", "label": "Qualità del servizio almeno %s" % Defs.fmt_pct(qt, 0), "target": qt})
+		cands.append({"kind": "quality", "label": Defs.t("Qualità del servizio almeno %s") % Defs.fmt_pct(qt, 0), "target": qt})
 	if years_in >= 4 and metric("markets") < 1.0 + floor(years_in / 4.0):
 		var m := metric("markets") + 1.0
-		cands.append({"kind": "markets", "label": "Opera in %d paesi" % int(m), "target": m})
+		cands.append({"kind": "markets", "label": Defs.t("Opera in %d paesi") % int(m), "target": m})
 	# priorità: qualità e copertura se critiche, poi il resto, massimo 3
 	var picked := cands.slice(0, 3)
 	for c in cands:
@@ -101,7 +101,7 @@ func new_year_goals() -> void:
 		g["deadline"] = deadline
 		g["year"] = Game.year
 		goals.append(g)
-	Game.add_log("Il CdA ha fissato gli obiettivi per il %d: %s." % [Game.year, ", ".join(goals.map(func(x): return x["label"].to_lower()))], "hint")
+	Game.add_log(Defs.t("Il CdA ha fissato gli obiettivi per il %d: %s.") % [Game.year, ", ".join(goals.map(func(x): return x["label"].to_lower()))], "hint")
 
 
 ## Controllo mensile: obiettivi raggiunti in anticipo, scadenze, fiducia.
@@ -129,7 +129,7 @@ func monthly() -> String:
 	confidence = clampf(confidence, 0.0, 100.0)
 	if confidence < 25.0 and not warned_low:
 		warned_low = true
-		Game.add_log("Il CdA è molto insoddisfatto (fiducia %d/100). Raggiungi gli obiettivi o verrai sostituito." % int(confidence), "danger")
+		Game.add_log(Defs.t("Il CdA è molto insoddisfatto (fiducia %d/100). Raggiungi gli obiettivi o verrai sostituito.") % int(confidence), "danger")
 	elif confidence >= 35.0:
 		warned_low = false
 	if confidence <= 0.0:
@@ -146,7 +146,7 @@ func _close(g: Dictionary, met: bool) -> void:
 		past.pop_back()
 	if met:
 		confidence += MET_BONUS
-		Game.add_log("Obiettivo raggiunto: %s. Fiducia del CdA +%d." % [g["label"], int(MET_BONUS)], "ok")
+		Game.add_log(Defs.t("Obiettivo raggiunto: %s. Fiducia del CdA +%d.") % [g["label"], int(MET_BONUS)], "ok")
 	else:
 		# credito parziale se ci si è andati vicino
 		var near := progress_final(g) >= 0.6
@@ -157,7 +157,7 @@ func _close(g: Dictionary, met: bool) -> void:
 			pen *= 0.6
 		g["near"] = near
 		confidence -= pen
-		Game.add_log("Obiettivo mancato%s: %s (%s). Fiducia del CdA −%d." % [" di poco" if g["near"] else "", g["label"], fmt_metric(g["kind"], g["final"]), int(pen)], "warn" if g["near"] else "danger")
+		Game.add_log(Defs.t("Obiettivo mancato%s: %s (%s). Fiducia del CdA −%d.") % [Defs.t(" di poco") if g["near"] else "", g["label"], fmt_metric(g["kind"], g["final"]), int(pen)], "warn" if g["near"] else "danger")
 
 
 func progress_final(g: Dictionary) -> float:

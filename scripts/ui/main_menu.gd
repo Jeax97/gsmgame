@@ -53,7 +53,7 @@ func _ready() -> void:
 			latest_t = String(m.get("saved", ""))
 			latest = sl
 	if latest != "":
-		var bc := UI.accent_button("Continua  ·  %s, %s" % [saves[latest].get("company", ""), saves[latest].get("date", "")], func(): load_requested.emit(latest))
+		var bc := UI.accent_button(Defs.t("Continua  ·  %s, %s") % [saves[latest].get("company", ""), saves[latest].get("date", "")], func(): load_requested.emit(latest))
 		bc.custom_minimum_size = Vector2(300, 46)
 		bc.add_theme_font_size_override("font_size", 15)
 		col.add_child(bc)
@@ -68,7 +68,7 @@ func _ready() -> void:
 	var b4 := UI.button("Albo d'oro", func(): _toggle_side("records"))
 	b4.custom_minimum_size = Vector2(300, 42)
 	col.add_child(b4)
-	var b6 := UI.button("Traguardi  (%d/%d)" % [Achievements.count(), Achievements.LIST.size()], func(): _toggle_side("achievements"))
+	var b6 := UI.button(Defs.t("Traguardi  (%d/%d)") % [Achievements.count(), Achievements.LIST.size()], func(): _toggle_side("achievements"))
 	b6.custom_minimum_size = Vector2(300, 42)
 	col.add_child(b6)
 	var b5 := UI.button("Impostazioni", func(): _toggle_side("settings"))
@@ -128,7 +128,7 @@ func _fill_load() -> void:
 		var p := UI.panel(UI.PANEL2, 12)
 		var h := UI.hbox(12)
 		p.add_child(h)
-		var nm := "Salvataggio automatico" if sl == "auto" else "Slot %s" % sl
+		var nm := "Salvataggio automatico" if sl == "auto" else Defs.t("Slot %s") % sl
 		var v := UI.vbox(2)
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		v.add_child(UI.caption(nm))
@@ -136,7 +136,7 @@ func _fill_load() -> void:
 			v.add_child(UI.label("vuoto", 14, UI.FAINT))
 		else:
 			v.add_child(UI.label("%s — %s" % [m.get("company", ""), m.get("country", "")], 15, UI.TEXT, UI.font_semibold))
-			v.add_child(UI.label("%s · %s clienti · cassa %s" % [m.get("date", ""), Defs.fmt_int(float(m.get("subs", 0))), Defs.fmt_money(float(m.get("cash", 0)))], 12, UI.DIM))
+			v.add_child(UI.label(Defs.t("%s · %s clienti · cassa %s") % [m.get("date", ""), Defs.fmt_int(float(m.get("subs", 0))), Defs.fmt_money(float(m.get("cash", 0)))], 12, UI.DIM))
 		h.add_child(v)
 		if not m.is_empty():
 			var b := UI.accent_button("Carica", func(): load_requested.emit(sl))
@@ -156,12 +156,12 @@ func _fill_records() -> void:
 	for i in recs.size():
 		var r: Dictionary = recs[i]
 		_side_v.add_child(UI.table_row([String(r.get("grade", "")), "%s (%d–%s)" % [r.get("company", ""), int(r.get("start_year", 0)), String(r.get("end", "")).right(4)],
-			String(r.get("country", "")), Defs.fmt_money(float(r.get("value", 0))), "%s/anno" % Defs.fmt_pct(float(r.get("cagr", 0)), 0)], w, false,
+			String(r.get("country", "")), Defs.fmt_money(float(r.get("value", 0))), Defs.t("%s/anno") % Defs.fmt_pct(float(r.get("cagr", 0)), 0)], w, false,
 			[UI.ACCENT, UI.TEXT, UI.DIM, UI.TEXT, UI.GREEN if float(r.get("multiple", 0)) >= 1.0 else UI.RED]))
 
 
 func _fill_achievements() -> void:
-	_side_v.add_child(UI.title("Traguardi  %d/%d" % [Achievements.count(), Achievements.LIST.size()], 22))
+	_side_v.add_child(UI.title(Defs.t("Traguardi  %d/%d") % [Achievements.count(), Achievements.LIST.size()], 22))
 	var g := GridContainer.new()
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", 10)
@@ -192,6 +192,7 @@ func _fill_settings() -> void:
 	tut.button_pressed = Settings.get_value("tutorial")
 	tut.toggled.connect(func(on): Settings.set_value("tutorial", on))
 	_side_v.add_child(tut)
+	_side_v.add_child(_choice("Lingua (richiede riavvio)", [["it", "Italiano"], ["en", "English"]], "lang"))
 	_side_v.add_child(_choice("Salvataggio automatico", [[0, "Mai"], [3, "Ogni 3 mesi"], [6, "Ogni 6 mesi"], [12, "Ogni anno"]], "autosave"))
 	_side_v.add_child(_choice("Dimensione interfaccia", [[0.9, "90%"], [1.0, "100%"], [1.15, "115%"], [1.3, "130%"]], "ui_scale"))
 	var vh := UI.hbox(10)
@@ -216,7 +217,7 @@ func _choice(label: String, opts: Array, key: String) -> Control:
 	var cur = Settings.get_value(key)
 	for i in opts.size():
 		ob.add_item(opts[i][1])
-		if is_equal_approx(float(opts[i][0]), float(cur)):
+		if (typeof(cur) == TYPE_STRING and str(opts[i][0]) == cur) or (typeof(cur) != TYPE_STRING and is_equal_approx(float(opts[i][0]), float(cur))):
 			ob.select(i)
 	ob.custom_minimum_size = Vector2(200, 0)
 	ob.item_selected.connect(func(i): Settings.set_value(key, opts[i][0]))

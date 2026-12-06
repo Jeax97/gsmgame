@@ -11,7 +11,7 @@ func _ready() -> void:
 
 func refresh() -> void:
 	UI.clear(_v)
-	UI.header(_v, "Finanze — %s" % Game.company["name"], "Conto economico consolidato dell'ultimo mese, cassa e finanziamenti")
+	UI.header(_v, Defs.t("Finanze — %s") % Game.company["name"], "Conto economico consolidato dell'ultimo mese, cassa e finanziamenti")
 	var pl := Game.last_pl
 	var g := GridContainer.new()
 	g.columns = 4
@@ -20,8 +20,8 @@ func refresh() -> void:
 	var e: float = pl.get("ebitda", 0.0)
 	var rev: float = pl.get("revenue", 0.0)
 	for c in [["Cassa", Defs.fmt_money(Game.cash), "disponibilità liquide", UI.TEXT],
-			["Debito", Defs.fmt_money(Game.debt), "linea di credito: %s" % Defs.fmt_money(Game.credit_limit()), UI.AMBER if Game.debt > 0 else UI.TEXT],
-			["Margine EBITDA", Defs.fmt_pct(e / rev, 1) if rev > 0 else "—", "EBITDA %s" % Defs.fmt_money(e), UI.GREEN if e >= 0 else UI.RED],
+			["Debito", Defs.fmt_money(Game.debt), Defs.t("linea di credito: %s") % Defs.fmt_money(Game.credit_limit()), UI.AMBER if Game.debt > 0 else UI.TEXT],
+			["Margine EBITDA", Defs.fmt_pct(e / rev, 1) if rev > 0 else "—", Defs.t("EBITDA %s") % Defs.fmt_money(e), UI.GREEN if e >= 0 else UI.RED],
 			["Investimenti (mese)", Defs.fmt_money(pl.get("capex", 0.0)), "siti, apparati, spettro", UI.TEXT]]:
 		var k := UI.kpi(c[0], c[1], c[2], c[3])
 		k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -79,33 +79,33 @@ func refresh() -> void:
 	_v.add_child(fp)
 	var fv := UI.vbox(10)
 	fp.add_child(fv)
-	fv.add_child(UI.caption("Finanziamenti (tasso %.1f%% annuo)" % ((Game.interest_rate + Game.home_mod_rate() / 100.0) * 100.0)))
+	fv.add_child(UI.caption(Defs.t("Finanziamenti (tasso %.1f%% annuo)") % ((Game.interest_rate + Game.home_mod_rate() / 100.0) * 100.0)))
 	var fh := UI.hbox(8)
 	fv.add_child(fh)
 	var unit := maxf(snappedf(Game.credit_limit() * 0.1, 1e6), 1e6)
-	fh.add_child(UI.button("Chiedi %s" % Defs.fmt_money(unit, 0), func():
+	fh.add_child(UI.button(Defs.t("Chiedi %s") % Defs.fmt_money(unit, 0), func():
 		Game.borrow(unit)
 		refresh()))
-	fh.add_child(UI.button("Rimborsa %s" % Defs.fmt_money(unit, 0), func():
+	fh.add_child(UI.button(Defs.t("Rimborsa %s") % Defs.fmt_money(unit, 0), func():
 		Game.repay(unit)
 		refresh()))
-	fh.add_child(UI.label("Disponibile: %s" % Defs.fmt_money(maxf(Game.credit_limit() - Game.debt, 0.0)), 13, UI.DIM))
+	fh.add_child(UI.label(Defs.t("Disponibile: %s") % Defs.fmt_money(maxf(Game.credit_limit() - Game.debt, 0.0)), 13, UI.DIM))
 	fv.add_child(UI.hsep())
-	fv.add_child(UI.caption("Azionisti — valore d'impresa stimato %s · dividendi distribuiti %s" % [Defs.fmt_money(Game.company_value()), Defs.fmt_money(Game.dividends_paid)]))
+	fv.add_child(UI.caption(Defs.t("Azionisti — valore d'impresa stimato %s · dividendi distribuiti %s") % [Defs.fmt_money(Game.company_value()), Defs.fmt_money(Game.dividends_paid)]))
 	var dh := UI.hbox(8)
 	fv.add_child(dh)
 	for frac in [0.1, 0.25, 0.5]:
 		var amt := snappedf(Game.cash * frac, 1e5)
-		var db := UI.button("Dividendo %s" % Defs.fmt_money(amt), func():
+		var db := UI.button(Defs.t("Dividendo %s") % Defs.fmt_money(amt), func():
 			Game.pay_dividend(amt)
-			refresh(), "Distribuisce il %d%% della cassa agli azionisti" % int(frac * 100))
+			refresh(), Defs.t("Distribuisce il %d%% della cassa agli azionisti") % int(frac * 100))
 		db.disabled = amt < 1e5 or Game.debt > 0.0
 		dh.add_child(db)
 	dh.add_child(UI.label("I dividendi contano nel punteggio finale e aumentano la fiducia del CdA. Non consentiti con debito aperto.", 12, UI.FAINT))
 	var mk: CountryMarket = Game.market(screen.cid)
 	if mk != null and mk.entered:
 		fv.add_child(UI.hsep())
-		fv.add_child(UI.caption("Budget marketing mensile — %s" % mk.name))
+		fv.add_child(UI.caption(Defs.t("Budget marketing mensile — %s") % mk.name))
 		var mh := UI.hbox(10)
 		fv.add_child(mh)
 		var maxb := 4e6 * mk.price_level * clampf(mk.total_pop / 30e6, 0.15, 5.0)
@@ -121,7 +121,7 @@ func refresh() -> void:
 			lab.text = Defs.fmt_money(val))
 		mh.add_child(sl)
 		mh.add_child(lab)
-		fv.add_child(UI.label("Il marketing aumenta la notorietà del marchio (oggi %s), che pesa sulla scelta dei clienti." % Defs.fmt_pct(mk.awareness, 0), 12, UI.FAINT))
+		fv.add_child(UI.label(Defs.t("Il marketing aumenta la notorietà del marchio (oggi %s), che pesa sulla scelta dei clienti.") % Defs.fmt_pct(mk.awareness, 0), 12, UI.FAINT))
 	# per paese
 	var ms := Game.entered_markets()
 	if ms.size() > 0:

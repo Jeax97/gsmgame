@@ -187,7 +187,7 @@ func _rebuild_bands() -> void:
 		if not mk.tech_allowed(t, Game.year) or Game.year < mk.band_year(b):
 			continue
 		var cb := CheckBox.new()
-		cb.text = "%s  · %s" % [Defs.BANDS[b]["label"], Defs.TECHS[t]["name"]]
+		cb.text = "%s  · %s" % [Defs.t(Defs.BANDS[b]["label"]), Defs.TECHS[t]["name"]]
 		cb.add_theme_font_size_override("font_size", 12)
 		cb.button_pressed = prev.get(b, true)
 		cb.toggled.connect(func(_on): _update_cost())
@@ -222,7 +222,7 @@ func _update_cost() -> void:
 	var c := Game.site_cost(screen.cid, tool, _selected_bands(), _backhaul)
 	var st: Dictionary = Defs.SITE_TYPES[tool]
 	var mk: CountryMarket = Game.ensure_market(screen.cid)
-	_cost_lbl.text = "Costo: %s\nCanone + energia: %s/mese\nPermessi e lavori: ~%d giorni" % [Defs.fmt_money(c), Defs.fmt_money((st["rent"] + st["power"]) * mk.cost_level), st["days"]]
+	_cost_lbl.text = Defs.t("Costo: %s\nCanone + energia: %s/mese\nPermessi e lavori: ~%d giorni") % [Defs.fmt_money(c), Defs.fmt_money((st["rent"] + st["power"]) * mk.cost_level), st["days"]]
 
 
 func _set_tool(t: String) -> void:
@@ -321,7 +321,7 @@ func _on_click(gx: int, gy: int, button: int) -> void:
 func _on_hover(gx: int, gy: int) -> void:
 	var lat := WorldData.gy_to_lat(gy + 0.5)
 	var lon := WorldData.gx_to_lon(gx + 0.5)
-	_hover_lbl.text = "%.4f°%s  %.4f°%s   cella %d,%d" % [absf(lat), "N" if lat >= 0 else "S", absf(lon), "E" if lon >= 0 else "O", gx, gy]
+	_hover_lbl.text = Defs.t("%.4f°%s  %.4f°%s   cella %d,%d") % [absf(lat), "N" if lat >= 0 else "S", absf(lon), "E" if lon >= 0 else "O", gx, gy]
 	if tool != "select":
 		var why := Game.can_build(tool, gx, gy)
 		var f: float = 900.0
@@ -392,7 +392,7 @@ func _cell_inspector(gx: int, gy: int) -> void:
 	var cid := geo.country_at(gx, gy)
 	var lat := WorldData.gy_to_lat(gy + 0.5)
 	var lon := WorldData.gx_to_lon(gx + 0.5)
-	_inspector.add_child(UI.caption("Cella 30\" · %.2f km²" % (WorldData.cell_km_x(gy) * WorldData.KM_PER_CELL)))
+	_inspector.add_child(UI.caption(Defs.t("Cella 30\" · %.2f km²") % (WorldData.cell_km_x(gy) * WorldData.KM_PER_CELL)))
 	var city := Game.nearest_city(gx, gy)
 	_inspector.add_child(UI.title(String(city.get("n", geo.country_name(cid))), 18))
 	_row(_inspector, "Paese", geo.country_name(cid))
@@ -411,7 +411,7 @@ func _cell_inspector(gx: int, gy: int) -> void:
 		var v: float = sig[t]["dbm"]
 		var s := Game.site_by_id(sig[t]["site"])
 		var thr: float = Defs.TECHS[t]["min_dbm"]
-		var q := "indoor" if v >= thr + Defs.INDOOR_LOSS else ("outdoor" if v >= thr else "assente")
+		var q := "indoor" if v >= thr + Defs.INDOOR_LOSS else ("outdoor" if v >= thr else Defs.t("assente"))
 		_row(_inspector, "%s · %s" % [t, s.get("name", "?")], "%.1f dBm  %s" % [v, q], UI.dbm_color(v))
 
 
@@ -432,9 +432,9 @@ func _site_inspector(s: Dictionary) -> void:
 	hh.add_child(UI.label(state, 11, sc, UI.font_semibold))
 	_inspector.add_child(hh)
 	_row(_inspector, "Località", "%s (%s)" % [s["city"], Game.geo.country_name(s["cid"])])
-	_row(_inspector, "Quota terreno", "%d m s.l.m." % int(Game.geo.elev(s["gx"], s["gy"])))
+	_row(_inspector, "Quota terreno", Defs.t("%d m s.l.m.") % int(Game.geo.elev(s["gx"], s["gy"])))
 	_row(_inspector, "Altezza antenne", "%d m" % int(s["height"]))
-	_row(_inspector, "Potenza TX / EIRP", "%.0f dBm / %.1f dBm" % [s["tx_dbm"], Network.eirp_for(s) - Propagation.CABLE_LOSS])
+	_row(_inspector, "Potenza TX / EIRP", Defs.t("%.0f dBm / %.1f dBm") % [s["tx_dbm"], Network.eirp_for(s) - Propagation.CABLE_LOSS])
 	var sech := UI.hbox(6)
 	sech.add_child(UI.label("Settori", 12, UI.DIM))
 	sech.add_child(UI.spacer())
@@ -444,11 +444,11 @@ func _site_inspector(s: Dictionary) -> void:
 		for r0 in s["radios"]:
 			spc += Game.unit_cost(s["cid"], r0["band"]) * Network.radio_units(r0)
 		var spb := UI.button("Sectorizza a 6", func(): Game.split_sectors(s); _refresh_inspector(),
-			"Sostituisce le antenne con 6 settori più stretti: circa +70%% di capacità, stessa copertura. Costo %s" % Defs.fmt_money(spc))
+			Defs.t("Sostituisce le antenne con 6 settori più stretti: circa +70%% di capacità, stessa copertura. Costo %s") % Defs.fmt_money(spc))
 		spb.custom_minimum_size = Vector2(0, 22)
 		sech.add_child(spb)
 	_inspector.add_child(sech)
-	_row(_inspector, "Backhaul", "%s (%s Mbps)" % [Defs.BACKHAUL[s["backhaul"]]["label"], Defs.fmt_int(Defs.BACKHAUL[s["backhaul"]]["cap_mbps"])])
+	_row(_inspector, "Backhaul", Defs.t("%s (%s Mbps)") % [Defs.t(Defs.BACKHAUL[s["backhaul"]]["label"]), Defs.fmt_int(Defs.BACKHAUL[s["backhaul"]]["cap_mbps"])])
 	if s["build_left"] > 0:
 		var pb := ProgressBar.new()
 		pb.max_value = s["build_total"]
@@ -458,7 +458,7 @@ func _site_inspector(s: Dictionary) -> void:
 		pb.add_theme_stylebox_override("fill", UI.sb(UI.AMBER, Color(0, 0, 0, 0), 0, 3, 0))
 		pb.add_theme_stylebox_override("background", UI.sb(Color("#0f151d"), Color(0, 0, 0, 0), 0, 3, 0))
 		_inspector.add_child(pb)
-		_inspector.add_child(UI.label("Permessi e lavori: %d giorni rimanenti" % s["build_left"], 12, UI.AMBER))
+		_inspector.add_child(UI.label(Defs.t("Permessi e lavori: %d giorni rimanenti") % s["build_left"], 12, UI.AMBER))
 	_inspector.add_child(UI.hsep())
 	_inspector.add_child(UI.caption("Apparati radio"))
 	for r in s["radios"]:
@@ -473,11 +473,11 @@ func _site_inspector(s: Dictionary) -> void:
 		h.add_child(UI.mono("%d/%d %s" % [cu, lim, Defs.CAPACITY[t]["unit"] if t == "2G" else "port."], 11, UI.DIM))
 		if cu < lim:
 			var plus := UI.button("+", func(): Game.add_units(s, b, 1); _refresh_inspector(),
-				"Aggiungi 1 %s per settore (%s)" % [Defs.CAPACITY[t]["unit"], Defs.fmt_money(Game.unit_cost(s["cid"], b) * Network.site_sectors(s) / 3.0)])
+				Defs.t("Aggiungi 1 %s per settore (%s)") % [Defs.CAPACITY[t]["unit"], Defs.fmt_money(Game.unit_cost(s["cid"], b) * Network.site_sectors(s) / 3.0)])
 			plus.custom_minimum_size = Vector2(24, 22)
 			h.add_child(plus)
 		if r["build_left"] > 0:
-			h.add_child(UI.mono("install. %dg" % r["build_left"], 11, UI.AMBER))
+			h.add_child(UI.mono(Defs.t("install. %dg") % r["build_left"], 11, UI.AMBER))
 		elif s["util"].has(t):
 			var u: float = s["util"][t]
 			h.add_child(UI.mono("%s" % Defs.fmt_pct(u, 0), 11, UI.util_color(u)))
@@ -497,7 +497,7 @@ func _site_inspector(s: Dictionary) -> void:
 				continue
 			if s["radios"].any(func(r): return r["band"] == b):
 				continue
-			add.add_item("%s (%s)" % [Defs.BANDS[b]["label"], Defs.fmt_money(Defs.TECHS[Defs.BANDS[b]["tech"]]["radio_cost"])])
+			add.add_item("%s (%s)" % [Defs.t(Defs.BANDS[b]["label"]), Defs.fmt_money(Defs.TECHS[Defs.BANDS[b]["tech"]]["radio_cost"])])
 			opts.append(b)
 		add.item_selected.connect(func(i):
 			if i > 0:
@@ -510,9 +510,9 @@ func _site_inspector(s: Dictionary) -> void:
 		_row(_inspector, "Utenti serviti", Defs.fmt_int(s["subs"]))
 		for t in s["demand"]:
 			if t == "2G":
-				_row(_inspector, "2G traffico / capacità", "%.1f / %.1f Erl" % [s["demand"][t] / Defs.MBPS_PER_ERL, s["capacity"].get(t, 0.0) / Defs.MBPS_PER_ERL], UI.util_color(s["util"].get(t, 0.0)))
+				_row(_inspector, "2G traffico / capacità", Defs.t("%.1f / %.1f Erl") % [s["demand"][t] / Defs.MBPS_PER_ERL, s["capacity"].get(t, 0.0) / Defs.MBPS_PER_ERL], UI.util_color(s["util"].get(t, 0.0)))
 			else:
-				_row(_inspector, "%s domanda / capacità" % t, "%.1f / %.1f Mbps" % [s["demand"][t], s["capacity"].get(t, 0.0)], UI.util_color(s["util"].get(t, 0.0)))
+				_row(_inspector, Defs.t("%s domanda / capacità") % t, Defs.t("%.1f / %.1f Mbps") % [s["demand"][t], s["capacity"].get(t, 0.0)], UI.util_color(s["util"].get(t, 0.0)))
 	_inspector.add_child(UI.hsep())
 	var ph := UI.hbox(6)
 	ph.add_child(UI.label("Potenza TX", 12, UI.DIM))
@@ -524,7 +524,7 @@ func _site_inspector(s: Dictionary) -> void:
 	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sl.drag_ended.connect(func(_c): Game.set_site_power(s, sl.value); _refresh_inspector())
 	ph.add_child(sl)
-	ph.add_child(UI.mono("%.0f dBm" % s["tx_dbm"], 11))
+	ph.add_child(UI.mono(Defs.t("%.0f dBm") % s["tx_dbm"], 11))
 	_inspector.add_child(ph)
 	var acts := UI.hbox(6)
 	if s["backhaul"] != "fiber":

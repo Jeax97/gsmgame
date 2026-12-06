@@ -68,7 +68,7 @@ static func unlock(id: String) -> void:
 	if f:
 		f.store_string(JSON.stringify(unlocked))
 	var a := info(id)
-	Game.add_log("Traguardo sbloccato: %s — %s" % [a.get("name", id), a.get("desc", "")], "ok")
+	Game.add_log(Defs.t("Traguardo sbloccato: %s — %s") % [Defs.t(a.get("name", id)), Defs.t(a.get("desc", ""))], "ok")
 	Game.achievement_unlocked.emit(id)
 	# integrazione Steam (GodotSteam), se presente nella build
 	if Engine.has_singleton("Steam"):

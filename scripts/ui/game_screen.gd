@@ -63,6 +63,24 @@ func _ready() -> void:
 		start_tutorial()
 
 
+func _confirm_quit() -> void:
+	var d := ConfirmationDialog.new()
+	d.title = "Torna al menu"
+	d.dialog_text = "Vuoi salvare la partita prima di uscire?"
+	d.ok_button_text = "Salva ed esci"
+	d.cancel_button_text = "Annulla"
+	d.add_button("Esci senza salvare", true, "nosave")
+	d.confirmed.connect(func():
+		Game.save_game("auto")
+		quit_to_menu.emit())
+	d.custom_action.connect(func(a):
+		if a == "nosave":
+			d.hide()
+			quit_to_menu.emit())
+	add_child(d)
+	d.popup_centered()
+
+
 var _toasts := 0
 
 
@@ -112,7 +130,7 @@ func _on_event_popup(country: String, title: String, text: String, effects: Stri
 	cc.add_child(p)
 	var v := UI.vbox(10)
 	p.add_child(v)
-	v.add_child(UI.label("NOTIZIA DAL SETTORE · %s · %s" % [country.to_upper(), Game.date_string()], 11, UI.AMBER, UI.font_semibold))
+	v.add_child(UI.label(Defs.t("NOTIZIA DAL SETTORE · %s · %s") % [country.to_upper(), Game.date_string()], 11, UI.AMBER, UI.font_semibold))
 	v.add_child(UI.title(title, 26))
 	var l := UI.label(text, 15, UI.TEXT)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -192,15 +210,15 @@ func _build_topbar() -> Control:
 	sv.tooltip_text = "Salva la partita (F5: salvataggio rapido nello slot 1)"
 	var pm := sv.get_popup()
 	for sl in ["1", "2", "3"]:
-		pm.add_item("Salva nello slot %s" % sl)
+		pm.add_item(Defs.t("Salva nello slot %s") % sl)
 	pm.index_pressed.connect(func(i): Game.save_game(str(i + 1)))
 	sv.about_to_popup.connect(func():
 		var saves := Game.list_saves()
 		for i in 3:
 			var m: Dictionary = saves[str(i + 1)]
-			pm.set_item_text(i, "Slot %d — %s" % [i + 1, "vuoto" if m.is_empty() else "%s, %s" % [m.get("company", ""), m.get("date", "")]]))
+			pm.set_item_text(i, Defs.t("Slot %d — %s") % [i + 1, Defs.t("vuoto") if m.is_empty() else "%s, %s" % [m.get("company", ""), m.get("date", "")]]))
 	h.add_child(sv)
-	h.add_child(UI.button("Menu", func(): quit_to_menu.emit()))
+	h.add_child(UI.button("Menu", _confirm_quit))
 	return p
 
 
@@ -212,7 +230,7 @@ func _build_nav() -> Control:
 	v.add_child(UI.gap(6))
 	for t in TABS:
 		var b := Button.new()
-		b.text = "  " + t[1]
+		b.text = "  " + Defs.t(t[1])
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.toggle_mode = true
 		b.custom_minimum_size = Vector2(0, 38)
@@ -278,7 +296,7 @@ func _refresh_market_selector() -> void:
 	for i in ids.size():
 		var mk: CountryMarket = Game.ensure_market(ids[i])
 		var tag := "" if mk.entered else "  (esplorazione)"
-		_market_sel.add_item("Mercato: %s%s" % [mk.name, tag])
+		_market_sel.add_item(Defs.t("Mercato: %s%s") % [mk.name, tag])
 		_market_sel.set_item_metadata(i, ids[i])
 		if ids[i] == cid:
 			_market_sel.select(i)
@@ -351,3 +369,5 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 				Game.save_game("1")
 			KEY_F1:
 				show_tab("help")
+			KEY_ESCAPE:
+				_confirm_quit()

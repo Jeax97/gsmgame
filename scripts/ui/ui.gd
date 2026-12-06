@@ -157,7 +157,7 @@ static func title(text: String, size := 20) -> Label:
 
 
 static func caption(text: String) -> Label:
-	var l := label(text.to_upper(), 11, DIM, font_semibold)
+	var l := label(Defs.t(text).to_upper(), 11, DIM, font_semibold)
 	return l
 
 
@@ -300,7 +300,7 @@ static func table_row(cells: Array, widths: Array, header_row := false, colors: 
 	for i in cells.size():
 		var l: Label
 		if header_row:
-			l = label(String(cells[i]).to_upper(), 10, FAINT, font_semibold)
+			l = label(Defs.t(String(cells[i])).to_upper(), 10, FAINT, font_semibold)
 		else:
 			var col: Color = colors[i] if i < colors.size() and colors[i] != null else TEXT
 			l = label(str(cells[i]), 13, col, font_mono if i > 0 else font_regular)

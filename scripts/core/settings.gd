@@ -3,7 +3,7 @@ extends RefCounted
 ## Impostazioni utente persistenti (user://impostazioni.cfg).
 
 const PATH := "user://impostazioni.cfg"
-const DEFAULTS := {"fullscreen": false, "autosave": 6, "ui_scale": 1.0, "volume": 0.7, "tutorial": true, "edge_pan": false}
+const DEFAULTS := {"fullscreen": false, "autosave": 6, "ui_scale": 1.0, "volume": 0.7, "tutorial": true, "edge_pan": false, "lang": ""}
 
 static var values := {}
 
@@ -14,6 +14,8 @@ static func load_settings() -> void:
 	if cf.load(PATH) == OK:
 		for k in DEFAULTS:
 			values[k] = cf.get_value("game", k, DEFAULTS[k])
+	if String(values["lang"]) == "":
+		values["lang"] = "it" if OS.get_locale_language() == "it" else "en"
 
 
 static func save_settings() -> void:

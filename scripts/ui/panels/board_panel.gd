@@ -50,7 +50,7 @@ func refresh() -> void:
 	_v.add_child(gp)
 	var gv := UI.vbox(12)
 	gp.add_child(gv)
-	gv.add_child(UI.caption("Obiettivi per il %d (scadenza 31 dicembre)" % Game.year))
+	gv.add_child(UI.caption(Defs.t("Obiettivi per il %d (scadenza 31 dicembre)") % Game.year))
 	if b.goals.is_empty():
 		gv.add_child(UI.label("Tutti gli obiettivi dell'anno sono stati raggiunti. Il CdA ne fisserà di nuovi a gennaio.", 13, UI.GREEN))
 	for g in b.goals:
@@ -64,7 +64,7 @@ func refresh() -> void:
 		var pr := b.progress(g)
 		row.add_child(_bar(pr, UI.ACCENT if pr < 1.0 else UI.GREEN, 8))
 		gv.add_child(row)
-	gv.add_child(UI.label("Ogni obiettivo raggiunto: +%d fiducia.  Ogni obiettivo mancato: −%d.  Perdite operative dopo il terzo anno erodono la fiducia ogni mese." % [int(Board.MET_BONUS), int(Board.MISS_PENALTY * Game.diff("board"))], 12, UI.FAINT))
+	gv.add_child(UI.label(Defs.t("Ogni obiettivo raggiunto: +%d fiducia.  Ogni obiettivo mancato: −%d.  Perdite operative dopo il terzo anno erodono la fiducia ogni mese.") % [int(Board.MET_BONUS), int(Board.MISS_PENALTY * Game.diff("board"))], 12, UI.FAINT))
 	# storico
 	if b.past.size() > 0:
 		var hp := UI.panel(UI.PANEL2, 14)
@@ -76,7 +76,7 @@ func refresh() -> void:
 		hv.add_child(UI.table_row(["Obiettivo", "Anno", "Risultato", "Esito"], w, true))
 		for g in b.past.slice(0, 20):
 			var esito := "Raggiunto" if g["met"] else ("Mancato di poco" if g.get("near", false) else "Mancato")
-			hv.add_child(UI.table_row([g["label"], str(int(g["year"])), Board.fmt_metric(g["kind"], g["final"]), esito],
+			hv.add_child(UI.table_row([Defs.t(g["label"]), str(int(g["year"])), Board.fmt_metric(g["kind"], g["final"]), esito],
 				w, false, [UI.TEXT, UI.FAINT, UI.DIM, UI.GREEN if g["met"] else (UI.AMBER if g.get("near", false) else UI.RED)]))
 
 

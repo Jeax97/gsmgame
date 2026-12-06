@@ -48,19 +48,19 @@ func _ready() -> void:
 	top.add_child(vv)
 	vv.add_child(UI.caption("Valore d'impresa"))
 	vv.add_child(UI.mono(Defs.fmt_money(rep.get("value", 0.0)), 40, UI.TEXT))
-	vv.add_child(UI.label("Rendimento per l'azionista: %.1f volte il capitale iniziale (valore + %s di dividendi), %s annuo%s" % [rep.get("multiple", 0.0), Defs.fmt_money(rep.get("dividends", 0.0)), Defs.fmt_pct(rep.get("cagr", 0.0)), "" if ok else ", dimezzato per la fine anticipata"], 13, UI.DIM))
+	vv.add_child(UI.label(Defs.t("Rendimento per l'azionista: %.1f volte il capitale iniziale (valore + %s di dividendi), %s annuo%s") % [rep.get("multiple", 0.0), Defs.fmt_money(rep.get("dividends", 0.0)), Defs.fmt_pct(rep.get("cagr", 0.0)), "" if ok else ", dimezzato per la fine anticipata"], 13, UI.DIM))
 	vv.add_child(UI.gap(6))
-	vv.add_child(UI.label("%s · sede in %s · dal %d al %s · difficoltà %s" % [rep.get("company", ""), rep.get("country", ""), int(rep.get("start_year", 0)), rep.get("end", ""), rep.get("difficulty", "")], 13, UI.FAINT))
+	vv.add_child(UI.label(Defs.t("%s · sede in %s · dal %d al %s · difficoltà %s") % [rep.get("company", ""), rep.get("country", ""), int(rep.get("start_year", 0)), rep.get("end", ""), rep.get("difficulty", "")], 13, UI.FAINT))
 	var g := GridContainer.new()
 	g.columns = 4
 	g.add_theme_constant_override("h_separation", 12)
 	g.add_theme_constant_override("v_separation", 12)
 	v.add_child(g)
 	var cards := [
-		["Clienti", Defs.fmt_int(rep.get("subs", 0.0)), "quota nel mercato nazionale %s" % Defs.fmt_pct(rep.get("share", 0.0))],
-		["Copertura nazionale", Defs.fmt_pct(rep.get("cov", 0.0)), "qualità del servizio %s" % Defs.fmt_pct(rep.get("quality", 0.0), 0)],
-		["Rete", "%s siti" % Defs.fmt_int(rep.get("sites", 0)), "in %d paesi" % int(rep.get("markets", 1))],
-		["Consiglio di amministrazione", "%d / 100" % int(rep.get("board", 0.0)), "obiettivi raggiunti %d su %d" % [int(rep.get("goals_met", 0)), int(rep.get("goals_total", 0))]],
+		["Clienti", Defs.fmt_int(rep.get("subs", 0.0)), Defs.t("quota nel mercato nazionale %s") % Defs.fmt_pct(rep.get("share", 0.0))],
+		["Copertura nazionale", Defs.fmt_pct(rep.get("cov", 0.0)), Defs.t("qualità del servizio %s") % Defs.fmt_pct(rep.get("quality", 0.0), 0)],
+		["Rete", Defs.t("%s siti") % Defs.fmt_int(rep.get("sites", 0)), Defs.t("in %d paesi") % int(rep.get("markets", 1))],
+		["Consiglio di amministrazione", "%d / 100" % int(rep.get("board", 0.0)), Defs.t("obiettivi raggiunti %d su %d") % [int(rep.get("goals_met", 0)), int(rep.get("goals_total", 0))]],
 	]
 	for c in cards:
 		var k := UI.kpi(c[0], c[1], c[2])

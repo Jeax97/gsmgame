@@ -93,8 +93,8 @@ static func _announce(mk: CountryMarket, ev: Dictionary) -> void:
 	if not mk.entered:
 		return
 	var eff := effects_text(ev)
-	Game.add_log("%s — %s: %s%s" % [mk.name, ev["title"], ev["text"], "" if eff == "" else " (%s)" % eff], ev["kind"])
-	Game.event_popup.emit(mk.name, ev["title"], ev["text"], eff)
+	Game.add_log("%s — %s: %s%s" % [mk.name, Defs.t(ev["title"]), Defs.t(ev["text"]), "" if eff == "" else " (%s)" % eff], ev["kind"])
+	Game.event_popup.emit(mk.name, Defs.t(ev["title"]), Defs.t(ev["text"]), eff)
 
 
 static func effects_text(ev: Dictionary) -> String:
@@ -104,11 +104,11 @@ static func effects_text(ev: Dictionary) -> String:
 	for k in ev["mods"]:
 		var v: float = ev["mods"][k]
 		if k == "rate":
-			parts.append("%s +%.1f punti" % [NAMES[k], v])
+			parts.append(Defs.t("%s +%.1f punti") % [Defs.t(NAMES[k]), v])
 		else:
-			parts.append("%s %s%d%%" % [NAMES[k], "+" if v >= 1.0 else "−", int(round(absf(v - 1.0) * 100.0))])
+			parts.append("%s %s%d%%" % [Defs.t(NAMES[k]), "+" if v >= 1.0 else "−", int(round(absf(v - 1.0) * 100.0))])
 	var d := int(ev["dur"])
 	var s := ", ".join(parts)
 	if s != "" and d > 0:
-		s += " per %d mesi" % d
+		s += Defs.t(" per %d mesi") % d
 	return s

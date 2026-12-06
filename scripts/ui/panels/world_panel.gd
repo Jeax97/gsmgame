@@ -18,7 +18,7 @@ func refresh() -> void:
 	var hp := UI.hbox(12)
 	_v.add_child(hp)
 	for m in mine:
-		var k := UI.kpi(m.name, Defs.fmt_int(m.op_subs("player")), "clienti · quota %s · %d siti" % [Defs.fmt_pct(m.market_share("player"), 1), Game.sites_in(m.cid).size()], Game.company["color"])
+		var k := UI.kpi(m.name, Defs.fmt_int(m.op_subs("player")), Defs.t("clienti · quota %s · %d siti") % [Defs.fmt_pct(m.market_share("player"), 1), Game.sites_in(m.cid).size()], Game.company["color"])
 		k.custom_minimum_size = Vector2(260, 0)
 		hp.add_child(k)
 	var s := LineEdit.new()
@@ -61,7 +61,7 @@ func _fill() -> void:
 		var entered := mk != null and mk.entered
 		var fee := maxf(250000.0, 2.5e6 * (float(c["pop_ghsl"]) / 59e6) * pl)
 		var row := UI.table_row([c["name"], Defs.fmt_int(c["pop_ghsl"]), "$ " + Defs.fmt_int(gdppc), "%.0f%%" % (pl * 100.0),
-			"—" if delay < 0.25 else "%.1f anni" % delay, "attiva" if entered else Defs.fmt_money(fee)], w.slice(0, 6), false,
+			"—" if delay < 0.25 else Defs.t("%.1f anni") % delay, Defs.t("attiva") if entered else Defs.fmt_money(fee)], w.slice(0, 6), false,
 			[null, null, null, null, null, UI.GREEN if entered else null])
 		var b: Button
 		if entered:

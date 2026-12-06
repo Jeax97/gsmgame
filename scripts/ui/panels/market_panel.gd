@@ -13,17 +13,17 @@ func refresh() -> void:
 	UI.clear(_v)
 	var mk: CountryMarket = Game.ensure_market(screen.cid)
 	var yf := Game.year_f()
-	UI.header(_v, "Mercato mobile — %s" % mk.name, "Penetrazione, quote di mercato e posizionamento dei concorrenti")
+	UI.header(_v, Defs.t("Mercato mobile — %s") % mk.name, "Penetrazione, quote di mercato e posizionamento dei concorrenti")
 	var g := GridContainer.new()
 	g.columns = 4
 	g.add_theme_constant_override("h_separation", 12)
 	_v.add_child(g)
 	var tot := mk.total_subs()
 	var pen := tot / maxf(mk.total_pop, 1.0)
-	for c in [["SIM attive", Defs.fmt_int(tot), "su %s abitanti" % Defs.fmt_int(mk.total_pop), UI.TEXT],
+	for c in [["SIM attive", Defs.fmt_int(tot), Defs.t("su %s abitanti") % Defs.fmt_int(mk.total_pop), UI.TEXT],
 			["Penetrazione", Defs.fmt_pct(pen, 1), "SIM per abitante", UI.ACCENT],
-			["La tua quota", Defs.fmt_pct(mk.market_share("player"), 2), "%s clienti" % Defs.fmt_int(mk.op_subs("player")), Game.company["color"]],
-			["Notorietà del marchio", Defs.fmt_pct(mk.awareness, 0), "investimento marketing: %s/mese" % Defs.fmt_money(mk.marketing_budget), UI.TEXT]]:
+			["La tua quota", Defs.fmt_pct(mk.market_share("player"), 2), Defs.t("%s clienti") % Defs.fmt_int(mk.op_subs("player")), Game.company["color"]],
+			["Notorietà del marchio", Defs.fmt_pct(mk.awareness, 0), Defs.t("investimento marketing: %s/mese") % Defs.fmt_money(mk.marketing_budget), UI.TEXT]]:
 		var k := UI.kpi(c[0], c[1], c[2], c[3])
 		k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		g.add_child(k)
@@ -65,7 +65,7 @@ func refresh() -> void:
 		pv.add_child(UI.table_row(cells, w, false, [mk.op_color(op)]))
 	for c in mk.competitors:
 		if not mk.op_active(c["id"]) and float(c["founded"]) > yf:
-			pv.add_child(UI.label("In arrivo: %s ha ottenuto la licenza e prevede di lanciare il servizio nel %d." % [c["name"], int(c["founded"])], 12, UI.AMBER))
+			pv.add_child(UI.label(Defs.t("In arrivo: %s ha ottenuto la licenza e prevede di lanciare il servizio nel %d.") % [c["name"], int(c["founded"])], 12, UI.AMBER))
 	# storico quote
 	if mk.history.size() >= 2:
 		var ch := LineChart.new()
@@ -93,7 +93,7 @@ func refresh() -> void:
 		var mine := 0.0
 		for o in mk.player_offers():
 			mine += float(o["subs"].get(seg, 0.0))
-		sv.add_child(UI.table_row([sd["label"], Defs.fmt_pct(sd["share"], 0), "%.3f" % sd["price_w"], "%.1f" % sd["cov_w"], "%.1f" % sd["q_w"], Defs.fmt_int(mine)], sw))
+		sv.add_child(UI.table_row([Defs.t(sd["label"]), Defs.fmt_pct(sd["share"], 0), "%.3f" % sd["price_w"], "%.1f" % sd["cov_w"], "%.1f" % sd["q_w"], Defs.fmt_int(mine)], sw))
 
 
 static func _year_labels(hist: Array) -> Array:

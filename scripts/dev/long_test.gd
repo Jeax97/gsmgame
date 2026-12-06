@@ -9,19 +9,28 @@ func _ready() -> void:
 	var yi := args.find("--years")
 	if yi >= 0:
 		years = int(args[yi + 1])
+	var start := 1995
+	var si := args.find("--start")
+	if si >= 0:
+		start = int(args[si + 1])
 	var it: int = Game.geo.country_by_iso["IT"]["id"]
-	Game.new_game({"name": "Lungo Mobile", "seed": 11, "year": 1995, "cid": it, "duration": years})
+	Game.new_game({"name": "Lungo Mobile", "seed": 11, "year": start, "cid": it, "duration": years})
 	var mk: CountryMarket = Game.market(it)
 	Game.buy_spectrum(it, "GSM900", 1)
 	Game.buy_spectrum(it, "DCS1800", 2)
-	var cities: Array = Game.geo.cities_in_country(it).slice(0, 600)
+	print("start ", start, " cash ", Defs.fmt_money(Game.cash), " free GSM900=", mk.blocks_free("GSM900"), " DCS=", mk.blocks_free("DCS1800"), " held=", mk.holdings["player"])
+	var cities: Array = Game.geo.cities_in_country(it).slice(0, 1500)
 	var nc := 0
 	for c in cities.slice(0, 40):
 		Game.build_site("macro", int(c["gx"]), int(c["gy"]), ["GSM900", "DCS1800"], "mw")
 	nc = 40
 	mk.marketing_budget = 700000.0
-	Game.create_offer(mk, {"name": "Giovani", "price": 15.5, "minutes": 100.0, "sms": 300, "gb": 0.0, "tech": "2G", "contract": "prepaid"})
-	Game.create_offer(mk, {"name": "Business", "price": 49.0, "minutes": 600.0, "sms": 200, "gb": 0.0, "tech": "2G", "contract": "postpaid"})
+	# offerte: 12% sotto il concorrente principale, per segmento
+	for seg in Defs.SEGMENTS:
+		var tpl := mk.comp_offer_template(mk.competitors[0], seg, Game.year_f())
+		tpl["price"] = maxf(snappedf(tpl["price"] * 0.88, 0.5) - 0.01, 0.99)
+		tpl["name"] = "Bot " + seg
+		Game.create_offer(mk, tpl)
 	var t0 := Time.get_ticks_msec()
 	var offered := {"2G": true}
 	while Game.running:
@@ -35,7 +44,7 @@ func _ready() -> void:
 			if bd.has("refarm") or not mk.bands_released.has(b) or int(mk.holdings["player"].get(b, 0)) > 0:
 				continue
 			var n := 2 if bd["tech"] != "5G" else 1
-			if mk.blocks_free(b) >= n and mk.band_price(b, yf) * n < Game.cash + (Game.credit_limit() - Game.debt) * 0.5:
+			if mk.blocks_free(b) >= n and mk.band_price(b, yf) * n * 3.0 < Game.cash:
 				Game.buy_spectrum(it, b, n)
 		if Game.month % 3 == 0:
 			Game.apply_capacity_plan(it)
@@ -77,11 +86,9 @@ func _ready() -> void:
 						best = 20.0
 					Game.create_offer(mk, {"name": "Smart %s" % t, "price": snappedf(best * 1.02, 0.5) - 0.01, "minutes": -1.0, "sms": -1, "gb": snappedf(maxf(need * 1.5, 0.5), 0.5), "tech": t, "contract": "postpaid"})
 					Game.create_offer(mk, {"name": "Giovani %s" % t, "price": snappedf(best * 0.8, 0.5) - 0.01, "minutes": 300.0, "sms": -1, "gb": snappedf(maxf(need, 0.3), 0.5), "tech": t, "contract": "prepaid"})
-			if Game.cash > 20e6 and nc < cities.size():
-				for c in cities.slice(nc, nc + 10):
-					Game.build_site("macro", int(c["gx"]), int(c["gy"]), ["GSM900", "DCS1800"], "mw")
-				nc += 10
-			if Game.cash > 400e6 and Game.debt <= 0.0:
+			if Game.cash > 20e6:
+				Game.apply_coverage_plan(it, clampi(int(Game.cash / 15e6), 5, 40))
+			if Game.cash > 400e6 and Game.debt <= 0.0 and Game.year - Game.start_year >= 5:
 				Game.pay_dividend(Game.cash - 300e6)
 			# rinfresca i bundle dati ogni anno
 			if Game.month == 12:

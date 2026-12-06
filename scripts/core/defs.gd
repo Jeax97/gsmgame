@@ -110,6 +110,32 @@ static func voice_demand_min(year_f: float) -> float:
 	return clampf(60.0 + (year_f - 1995.0) * 9.0, 60.0, 320.0)
 
 
+## Traduzione di una stringa (chiave = testo italiano).
+static func t(s: String) -> String:
+	return TranslationServer.translate(s)
+
+
+static func is_english() -> bool:
+	return TranslationServer.get_locale().begins_with("en")
+
+
+## Carica le traduzioni da res://i18n/<lingua>.tsv e imposta la lingua.
+static func setup_language(lang: String) -> void:
+	for code in ["en"]:
+		var path := "res://i18n/%s.tsv" % code
+		if not FileAccess.file_exists(path):
+			continue
+		var tr := Translation.new()
+		tr.locale = code
+		for line in FileAccess.get_file_as_string(path).split("\n"):
+			if line.begins_with("#") or not line.contains("\t"):
+				continue
+			var parts := line.split("\t")
+			tr.add_message(parts[0].c_unescape(), parts[1].c_unescape())
+		TranslationServer.add_translation(tr)
+	TranslationServer.set_locale(lang)
+
+
 static var _erl_cache: Array = []
 
 ## Traffico offerto (Erlang) sostenibile da n canali con probabilità di blocco gos (Erlang B).
@@ -162,10 +188,11 @@ static func gen_index(tech: String) -> int:
 static func fmt_money(v: float, decimals := 1) -> String:
 	var a := absf(v)
 	var s := ""
+	var en := is_english()
 	if a >= 1e9:
-		s = ("%." + str(decimals) + "f mld") % (a / 1e9)
+		s = ("%." + str(decimals) + ("f bn" if en else "f mld")) % (a / 1e9)
 	elif a >= 1e6:
-		s = ("%." + str(decimals) + "f mln") % (a / 1e6)
+		s = ("%." + str(decimals) + ("f M" if en else "f mln")) % (a / 1e6)
 	elif a >= 1e4:
 		s = "%.0fk" % (a / 1e3)
 	else:
@@ -178,8 +205,9 @@ static func fmt_int(v: float) -> String:
 	var neg := n < 0
 	var s := str(absi(n))
 	var out := ""
+	var sep := "," if is_english() else "."
 	while s.length() > 3:
-		out = "." + s.substr(s.length() - 3) + out
+		out = sep + s.substr(s.length() - 3) + out
 		s = s.substr(0, s.length() - 3)
 	out = s + out
 	return ("-" if neg else "") + out

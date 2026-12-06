@@ -21,7 +21,7 @@ const SECTIONS := [
 	["Capacità GSM: TRX ed Erlang", [
 		"Un TRX GSM occupa una portante da 200 kHz con 8 timeslot. Tolti i canali di segnalamento, ogni settore offre 8·TRX − 1 − (TRX/4) canali di traffico.",
 		"Il traffico sostenibile si calcola con la formula di Erlang B al 2% di blocco: con 22 canali si servono circa 14,9 Erlang, con 46 circa 36,5 (efficienza di trunking). Un abbonato genera circa 25 mErlang nell'ora di punta.",
-		"Il numero massimo di TRX per settore dipende dallo spettro: portanti disponibili diviso il fattore di riuso (4 con frequency hopping), fino a 12.",
+		"Il numero massimo di TRX per settore dipende dallo spettro: portanti disponibili diviso il fattore di riuso effettivo (circa 7 con frequency hopping), fino a 12.",
 	]],
 	["Capacità 3G / 4G / 5G", [
 		"Le reti a pacchetto si dimensionano in Mbps: banda usata × efficienza spettrale × settori. UMTS ≈ 0,55 bit/s/Hz, LTE ≈ 1,65, NR ≈ 3,6.",
