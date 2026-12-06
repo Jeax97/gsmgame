@@ -138,6 +138,17 @@ static func setup_language(lang: String) -> void:
 
 static var _erl_cache: Array = []
 
+## Anno corrente della simulazione (aggiornato da Game), per i parametri che evolvono nel tempo.
+static var sim_year := 1995.0
+## Evoluzione dell'efficienza spettrale media (bit/s/Hz per settore): R99→HSPA+, LTE→LTE-A Pro, NR rel.15→rel.18.
+const EFF_RAMP := {"2G": [1992, 0.06, 2005, 0.06], "3G": [2002, 0.45, 2013, 1.05], "4G": [2011, 1.35, 2021, 2.3], "5G": [2019, 3.0, 2030, 5.0]}
+
+static func tech_eff(t: String) -> float:
+	var r: Array = EFF_RAMP[t]
+	var k := clampf((sim_year - float(r[0])) / (float(r[2]) - float(r[0])), 0.0, 1.0)
+	return lerpf(float(r[1]), float(r[3]), k)
+
+
 ## Traffico offerto (Erlang) sostenibile da n canali con probabilità di blocco gos (Erlang B).
 static func erlang_capacity(n: int, gos := 0.02) -> float:
 	if n <= 0:

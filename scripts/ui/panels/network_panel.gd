@@ -60,10 +60,15 @@ func refresh() -> void:
 	else:
 		var nsites := {}
 		var nunits := 0
+		var nfib := 0
 		for it in plan["items"]:
 			nsites[it["site"]["id"]] = true
 			nunits += int(it["add"])
+			if it.get("fiber", false):
+				nfib += 1
 		pv.add_child(UI.label(Defs.t("%d siti carichi: servono %d TRX/portanti aggiuntivi per scendere sotto il 75%% di carico. Costo stimato %s.") % [nsites.size(), nunits, Defs.fmt_money(plan["cost"])], 13))
+		if nfib > 0:
+			pv.add_child(UI.label(Defs.t("Il piano collega in fibra %d siti con il ponte radio saturo.") % nfib, 12, UI.AMBER))
 		pv.add_child(UI.label("Dove lo spettro non basta, sectorizza il sito (6 settori) o costruisci siti vicini.", 12, UI.FAINT))
 	ph.add_child(pv)
 	if not plan["items"].is_empty():
@@ -84,13 +89,30 @@ func refresh() -> void:
 		if radios.is_empty():
 			ch.add_child(UI.label("Serve spettro utilizzabile.", 13, UI.FAINT))
 		else:
-			ch.add_child(UI.label(Defs.t("tralicci macro con %s nelle città più popolose ancora scoperte") % ", ".join(radios.map(func(b): return Defs.t(Defs.BANDS[b]["label"]))), 12, UI.DIM))
+			ch.add_child(UI.label(Defs.t("tralicci macro con %s nelle città e nelle zone popolate ancora scoperte") % ", ".join(radios.map(func(b): return Defs.t(Defs.BANDS[b]["label"]))), 12, UI.DIM))
 			ch.add_child(UI.spacer())
 			for n in [10, 25, 50]:
 				var est: float = Game.site_cost(cid, "macro", radios, "mw") * n
 				ch.add_child(UI.button(Defs.t("+%d siti") % n, func():
 					Game.apply_coverage_plan(cid, n)
 					refresh(), Defs.t("Costo stimato %s") % Defs.fmt_money(est)))
+		if not radios.is_empty():
+			var dp := Game.densify_plan(cid, 200)
+			var dh := UI.hbox(8)
+			av.add_child(dh)
+			dh.add_child(UI.label("Densificazione", 13, UI.TEXT, UI.font_semibold))
+			if dp["items"].is_empty():
+				dh.add_child(UI.label("Nessun sito saturo senza margini: usa prima il piano di capacità e la sectorizzazione.", 12, UI.FAINT))
+			else:
+				dh.add_child(UI.label(Defs.t("%d siti saturi al limite dello spettro: nuovi siti a 1-2 km") % dp["items"].size(), 12, UI.DIM))
+				dh.add_child(UI.spacer())
+				for n in [5, 20]:
+					if n > dp["items"].size() and n > 5:
+						continue
+					var dc: float = float(dp["cost"]) * mini(n, dp["items"].size()) / dp["items"].size()
+					dh.add_child(UI.button(Defs.t("+%d siti") % n, func():
+						Game.apply_densify(cid, n)
+						refresh(), Defs.t("Costo stimato %s") % Defs.fmt_money(dc)))
 		for b in Game.usable_bands(cid):
 			var rp := Game.rollout_plan(cid, b, 1000)
 			if rp["items"].is_empty():

@@ -359,9 +359,9 @@ func permit_days(type: String, gx: int, gy: int) -> int:
 	if markets.has(cid):
 		f *= markets[cid].mod("permits")
 	if cl == Defs.Clutter.DENSE:
-		f = 1.5
+		f *= 1.5
 	elif cl == Defs.Clutter.URBAN:
-		f = 1.25
+		f *= 1.25
 	return int(base * f * rng.randf_range(0.85, 1.2))
 
 
@@ -441,15 +441,18 @@ func remove_radio(site: Dictionary, band: String) -> void:
 	state_changed.emit()
 
 
-func upgrade_backhaul(site: Dictionary) -> void:
+func upgrade_backhaul(site: Dictionary, quiet := false) -> bool:
 	if site["backhaul"] == "fiber":
-		return
+		return false
 	var cost: float = float(Defs.BACKHAUL["fiber"]["cost"]) * ensure_market(site["cid"]).cost_level
-	if spend(cost, Defs.t("Fibra per %s") % site["name"]):
-		assets += cost
-		site["backhaul"] = "fiber"
+	if not spend(cost, Defs.t("Fibra per %s") % site["name"]):
+		return false
+	assets += cost
+	site["backhaul"] = "fiber"
+	if not quiet:
 		add_log(Defs.t("Sito %s collegato in fibra ottica.") % site["name"], "build")
-		state_changed.emit()
+	state_changed.emit()
+	return true
 
 
 ## Costo di un'unità di capacità (TRX/portante) per una banda in un paese.
@@ -536,6 +539,13 @@ func capacity_plan(cid: int, threshold := 0.85) -> Dictionary:
 	for s in sites:
 		if s["cid"] != cid or s["build_left"] > 0 or float(s.get("max_util", 0.0)) < threshold:
 			continue
+		if s["backhaul"] != "fiber":
+			var sd := 0.0
+			for t in s["demand"]:
+				sd += float(s["demand"][t])
+			if sd >= float(Defs.BACKHAUL[s["backhaul"]]["cap_mbps"]) * 0.8:
+				plan.append({"site": s, "fiber": true, "add": 0})
+				cost += float(Defs.BACKHAUL["fiber"]["cost"]) * ensure_market(cid).cost_level
 		for r in s["radios"]:
 			if not net.radio_active(s, r):
 				continue
@@ -554,13 +564,21 @@ func apply_capacity_plan(cid: int) -> int:
 	var p := capacity_plan(cid)
 	var n := 0
 	var units := 0
+	var fib := 0
 	for it in p["items"]:
+		if it.get("fiber", false):
+			if it["site"]["backhaul"] != "fiber" and upgrade_backhaul(it["site"], true):
+				fib += 1
+			continue
 		var a := add_units(it["site"], it["band"], it["add"], true)
 		if a > 0:
 			n += 1
 			units += a
 	if n > 0:
 		add_log(Defs.t("Potenziamento capacità: %d unità radio aggiunte su %d apparati.") % [units, n], "build")
+	if fib > 0:
+		add_log(Defs.t("Potenziamento capacità: %d siti collegati in fibra ottica.") % fib, "build")
+	if n > 0 or fib > 0:
 		_compute_loads(ensure_market(cid))
 		state_changed.emit()
 	return n
@@ -594,7 +612,55 @@ func coverage_radios(cid: int) -> Array:
 	return best.values()
 
 
-## Piano di copertura: n città più popolose senza copertura indoor né siti vicini.
+## Zone popolate di un paese sulla griglia GHSL (blocchi di ~5,5 km), le più popolose prima.
+## La popolazione non cambia durante la partita: il risultato è in cache.
+var _grid_cand := {}
+
+func grid_candidates(cid: int) -> Array:
+	if _grid_cand.has(cid):
+		return _grid_cand[cid]
+	var out: Array = []
+	var r := geo.country_rect(cid)
+	if r.size.x <= 0.0:
+		_grid_cand[cid] = out
+		return out
+	var area := r.size.x * r.size.y
+	var step := maxi(6, int(ceil(sqrt(area / 60000.0))))
+	var y := int(r.position.y) + step / 2
+	while y < int(r.end.y):
+		var x := int(r.position.x) + step / 2
+		while x < int(r.end.x):
+			# campiona il centro e due punti interni al blocco, per prendere il centro abitato
+			var best := 0.0
+			var bx := x
+			var by := y
+			for o: Vector2i in [Vector2i(0, 0), Vector2i(-step / 4, -step / 4), Vector2i(step / 4, step / 4), Vector2i(step / 4, -step / 4), Vector2i(-step / 4, step / 4)]:
+				var p := geo.pop(x + o.x, y + o.y)
+				if p > best:
+					best = p
+					bx = x + o.x
+					by = y + o.y
+			if best >= 30.0 and geo.country_at(bx, by) == cid:
+				out.append({"gx": bx, "gy": by, "pop": best})
+			x += step
+		y += step
+	out.sort_custom(func(a, b): return float(a["pop"]) > float(b["pop"]))
+	if out.size() > 4000:
+		out = out.slice(0, 4000)
+	_grid_cand[cid] = out
+	return out
+
+
+func _indoor_covered(gx: int, gy: int) -> bool:
+	var sig := net.cell_signal(gx, gy)
+	for t in sig:
+		if float(sig[t]["dbm"]) >= float(Defs.TECHS[t]["min_dbm"]) + Defs.INDOOR_LOSS:
+			return true
+	return false
+
+
+## Piano di copertura: prima le città più popolose, poi le zone popolate della griglia,
+## escludendo quelle con copertura indoor o con un nostro sito vicino.
 func coverage_plan(cid: int, n: int) -> Dictionary:
 	var radios := coverage_radios(cid)
 	var out: Array = []
@@ -606,8 +672,13 @@ func coverage_plan(cid: int, n: int) -> Dictionary:
 			near[Vector2i(int(s["gx"]) / 4, int(s["gy"]) / 4)] = true
 	var cost := 0.0
 	var unit := site_cost(cid, "macro", radios, "mw")
+	var cands: Array = []
 	for c in geo.cities_in_country(cid):
-		if out.size() >= n:
+		cands.append({"gx": int(c["gx"]), "gy": int(c["gy"]), "city": c["n"], "pop": float(c["p"])})
+	cands.append_array(grid_candidates(cid))
+	var checks := 0
+	for c in cands:
+		if out.size() >= n or checks > 3000:
 			break
 		var gx := int(c["gx"])
 		var gy := int(c["gy"])
@@ -619,15 +690,14 @@ func coverage_plan(cid: int, n: int) -> Dictionary:
 					busy = true
 		if busy:
 			continue
-		var sig := net.cell_signal(gx, gy)
-		var covered := false
-		for t in sig:
-			if float(sig[t]["dbm"]) >= float(Defs.TECHS[t]["min_dbm"]) + Defs.INDOOR_LOSS:
-				covered = true
-		if covered or can_build("macro", gx, gy) != "":
+		checks += 1
+		if _indoor_covered(gx, gy) or can_build("macro", gx, gy) != "":
 			continue
 		near[k] = true
-		out.append({"gx": gx, "gy": gy, "city": c["n"], "pop": float(c["p"])})
+		var city: String = c.get("city", "")
+		if city == "":
+			city = String(nearest_city(gx, gy).get("n", "—"))
+		out.append({"gx": gx, "gy": gy, "city": city, "pop": float(c["pop"])})
 		cost += unit
 	return {"items": out, "cost": cost, "radios": radios}
 
@@ -640,7 +710,7 @@ func apply_coverage_plan(cid: int, n: int) -> int:
 			break
 		built += 1
 	if built > 0:
-		add_log(Defs.t("Piano di copertura: avviati %d nuovi siti nelle città scoperte.") % built, "build")
+		add_log(Defs.t("Piano di copertura: avviati %d nuovi siti nelle zone scoperte.") % built, "build")
 	return built
 
 
@@ -670,6 +740,73 @@ func apply_rollout(cid: int, band: String, n: int) -> int:
 	if k > 0:
 		add_log(Defs.t("Rollout %s: apparati ordinati su %d siti.") % [Defs.t(Defs.BANDS[band]["label"]), k], "build")
 	return k
+
+
+## Densificazione: nuovi siti accanto a quelli saturi che non hanno più margini
+## (unità radio al massimo consentito dallo spettro e già sectorizzati).
+func densify_plan(cid: int, n: int) -> Dictionary:
+	var radios := coverage_radios(cid)
+	var out: Array = []
+	if radios.is_empty() or not markets.has(cid):
+		return {"items": out, "cost": 0.0, "radios": radios}
+	var cand: Array = []
+	for s in sites:
+		if s["cid"] != cid or s["build_left"] > 0 or float(s.get("max_util", 0.0)) < 0.95:
+			continue
+		if can_split(s):
+			continue
+		var maxed := true
+		for r in s["radios"]:
+			if float(s["util"].get(Network.band_tech(r["band"]), 0.0)) >= 0.95 and Network.radio_units(r) < unit_limit(s, r["band"]):
+				maxed = false
+		if maxed:
+			cand.append(s)
+	cand.sort_custom(func(a, b): return float(a.get("max_util", 0.0)) > float(b.get("max_util", 0.0)))
+	var taken := {}
+	var cost := 0.0
+	for s in cand:
+		if out.size() >= n:
+			break
+		var sx := int(s["gx"])
+		var sy := int(s["gy"])
+		# la cella più popolosa a 1-2 km dal sito saturo
+		var best := {}
+		var bp := -1.0
+		for o: Vector2i in [Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2), Vector2i(1, 1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1)]:
+			var gx := sx + o.x
+			var gy := sy + o.y
+			if taken.has(Vector2i(gx, gy)) or geo.country_at(gx, gy) != cid:
+				continue
+			var type := "macro"
+			var cl := geo.clutter(gx, gy)
+			if cl >= Defs.Clutter.URBAN:
+				type = "rooftop" if cl < Defs.Clutter.DENSE else "small"
+			elif cl >= Defs.Clutter.SUBURBAN:
+				type = "rooftop"
+			if can_build(type, gx, gy) != "":
+				continue
+			var p := geo.pop(gx, gy)
+			if p > bp:
+				bp = p
+				best = {"gx": gx, "gy": gy, "type": type, "near": s["name"], "pop": p}
+		if best.is_empty():
+			continue
+		taken[Vector2i(best["gx"], best["gy"])] = true
+		out.append(best)
+		cost += site_cost(cid, best["type"], radios.slice(0, Defs.SITE_TYPES[best["type"]]["max_radios"]), "mw")
+	return {"items": out, "cost": cost, "radios": radios}
+
+
+func apply_densify(cid: int, n: int) -> int:
+	var p := densify_plan(cid, n)
+	var built := 0
+	for it in p["items"]:
+		if build_site(it["type"], it["gx"], it["gy"], p["radios"], "mw").is_empty():
+			break
+		built += 1
+	if built > 0:
+		add_log(Defs.t("Densificazione: avviati %d nuovi siti accanto alle celle sature.") % built, "build")
+	return built
 
 
 func set_site_power(site: Dictionary, dbm: float) -> void:
@@ -758,6 +895,7 @@ func _process(delta: float) -> void:
 func advance_day() -> void:
 	if not running:
 		return
+	Defs.sim_year = year_f()
 	var touched: Array = []
 	for s in sites:
 		var changed := false
@@ -969,6 +1107,7 @@ func _comp_shares(mk: CountryMarket) -> Dictionary:
 
 
 func _compute_loads(mk: CountryMarket) -> void:
+	Defs.sim_year = year_f()
 	var sg := [0.0, 0.0, 0.0, 0.0]
 	var gb_acc := [0.0, 0.0, 0.0, 0.0]
 	var need := mk.data_demand_gb(year_f())
@@ -981,8 +1120,8 @@ func _compute_loads(mk: CountryMarket) -> void:
 	var mbps := [0.0, 0.0, 0.0, 0.0]
 	for g in 4:
 		var avg_gb: float = 0.0 if sg[g] <= 0.0 else gb_acc[g] / sg[g]
-		# voce: 25 mErl in ora di punta * 12,2 kbps (x2 overhead); dati: 12% del traffico giornaliero nell'ora di punta
-		mbps[g] = 0.025 * 0.0122 * 2.0 + avg_gb * 8000.0 / 30.0 * 0.12 / 3600.0
+		# voce: 25 mErl in ora di punta * 12,2 kbps (x2 overhead); dati: ~9% del traffico giornaliero nell'ora di punta
+		mbps[g] = 0.025 * 0.0122 * 2.0 + avg_gb * 8000.0 / 30.0 * 0.09 / 3600.0
 	net.compute_loads(mk.cid, sg, mbps)
 
 

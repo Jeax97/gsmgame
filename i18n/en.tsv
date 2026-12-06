@@ -631,3 +631,11 @@ Costo stimato %s	Estimated cost %s
 Rollout %s	%s rollout
 %d siti senza questa banda	%d sites without this band
 ai %d più carichi	to the %d busiest
+Piano di copertura: avviati %d nuovi siti nelle zone scoperte.	Coverage plan: %d new sites started in uncovered areas.
+tralicci macro con %s nelle città e nelle zone popolate ancora scoperte	macro towers with %s in the cities and populated areas still uncovered
+Densificazione	Densification
+Nessun sito saturo senza margini: usa prima il piano di capacità e la sectorizzazione.	No saturated site without headroom: use the capacity plan and sectorisation first.
+%d siti saturi al limite dello spettro: nuovi siti a 1-2 km	%d saturated sites at the spectrum limit: new sites 1-2 km away
+Densificazione: avviati %d nuovi siti accanto alle celle sature.	Densification: %d new sites started next to saturated cells.
+Potenziamento capacità: %d siti collegati in fibra ottica.	Capacity upgrade: %d sites connected by fibre.
+Il piano collega in fibra %d siti con il ponte radio saturo.	The plan connects by fibre %d sites whose microwave link is saturated.

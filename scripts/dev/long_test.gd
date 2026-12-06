@@ -43,19 +43,23 @@ func _ready() -> void:
 			var bd: Dictionary = Defs.BANDS[b]
 			if bd.has("refarm") or not mk.bands_released.has(b) or int(mk.holdings["player"].get(b, 0)) > 0:
 				continue
+			if bd["tech"] == "3G" and Game.year >= 2012:
+				continue
 			var n := 2 if bd["tech"] != "5G" else 1
-			if mk.blocks_free(b) >= n and mk.band_price(b, yf) * n * 3.0 < Game.cash:
+			if mk.blocks_free(b) >= n and mk.band_price(b, yf) * n * 1.4 < Game.cash:
 				Game.buy_spectrum(it, b, n)
 		if Game.month % 3 == 0:
 			Game.apply_capacity_plan(it)
 			var nsp := 0
 			for s in Game.sites:
-				if float(s.get("max_util", 0.0)) > 1.0 and Game.can_split(s) and nsp < 15:
+				if float(s.get("max_util", 0.0)) > 1.0 and Game.can_split(s) and nsp < 40:
 					Game.split_sectors(s)
 					nsp += 1
 			if Game.net.country_kpi(it, "congested") > Game.sites.size() * 0.1:
-				for b in ["DCS1800", "GSM900", "UMTS2100", "LTE1800", "LTE800", "NR3500"]:
-					if mk.bands_released.has(b) and mk.blocks_free(b) > 0 and int(mk.holdings["player"].get(b, 0)) > 0 and mk.band_price(b, yf) < Game.cash * 0.3:
+				for b in ["LTE2600", "LTE800", "NR3500", "UMTS2100", "DCS1800", "GSM900"]:
+					if Defs.BANDS[b]["tech"] == "3G" and Game.year >= 2012:
+						continue
+					if mk.bands_released.has(b) and Game.year >= mk.band_year(b) and mk.blocks_free(b) > 0 and mk.band_price(b, yf) < Game.cash * 0.5:
 						Game.buy_spectrum(it, b, 1)
 						break
 			# nuove tecnologie sui siti più carichi
@@ -69,12 +73,9 @@ func _ready() -> void:
 						break
 				if band == "":
 					continue
-				var cand := Game.sites.filter(func(s): return s["type"] != "small" and not s["radios"].any(func(r): return Network.band_tech(r["band"]) == t))
-				cand.sort_custom(func(a, b): return float(a.get("subs", 0.0)) > float(b.get("subs", 0.0)))
-				for s in cand.slice(0, 12):
-					if Game.cash < 5e6:
-						break
-					Game.add_radio(s, band)
+				for ub in Game.usable_bands(it):
+					if Defs.BANDS[ub]["tech"] == t and Game.cash > 10e6:
+						Game.apply_rollout(it, ub, 15)
 				if not offered.has(t) and Game.sites.filter(func(s): return s["radios"].any(func(r): return Network.band_tech(r["band"]) == t)).size() > 30:
 					offered[t] = true
 					var need := mk.data_demand_gb(yf)
@@ -88,6 +89,8 @@ func _ready() -> void:
 					Game.create_offer(mk, {"name": "Giovani %s" % t, "price": snappedf(best * 0.8, 0.5) - 0.01, "minutes": 300.0, "sms": -1, "gb": snappedf(maxf(need, 0.3), 0.5), "tech": t, "contract": "prepaid"})
 			if Game.cash > 20e6:
 				Game.apply_coverage_plan(it, clampi(int(Game.cash / 15e6), 5, 40))
+			if Game.cash > 20e6:
+				Game.apply_densify(it, clampi(int(Game.cash / 6e6), 3, 60))
 			if Game.cash > 400e6 and Game.debt <= 0.0 and Game.year - Game.start_year >= 5:
 				Game.pay_dividend(Game.cash - 300e6)
 			# rinfresca i bundle dati ogni anno
@@ -108,6 +111,21 @@ func _ready() -> void:
 				" q=", snappedf(Game.net.country_quality(it), 0.01), " rev=", Defs.fmt_money(Game.last_pl.get("revenue", 0)),
 				" ebitda=", Defs.fmt_money(Game.last_pl.get("ebitda", 0)), " cash=", Defs.fmt_money(Game.cash), " debt=", Defs.fmt_money(Game.debt),
 				" sites=", Game.sites.size(), " cda=", int(Game.board.confidence), " gb=", snappedf(mk.data_demand_gb(yf), 0.01), " ms=", Time.get_ticks_msec() - t0)
+			var ut := {}
+			var bh := 0
+			for s in Game.sites:
+				for t in s.get("util", {}):
+					var a: Array = ut.get(t, [0, 0])
+					a[0] += 1
+					if float(s["util"][t]) > 1.0:
+						a[1] += 1
+					ut[t] = a
+				var sd := 0.0
+				for t in s.get("demand", {}):
+					sd += float(s["demand"][t])
+				if sd > float(Defs.BACKHAUL[s["backhaul"]]["cap_mbps"]):
+					bh += 1
+			print("   held=", mk.holdings["player"], " cap=", snappedf(Game.net.country_kpi(it, "capacity"), 1), " dem=", snappedf(Game.net.country_kpi(it, "demand"), 1), " congested=", Game.net.country_kpi(it, "congested"), " over(t)=", ut, " bh_over=", bh)
 	for g in Game.board.past.slice(0, 30):
 		print("  CdA ", g["year"], " ", g["label"], " -> ", Board.fmt_metric(g["kind"], g["final"]), " ", "OK" if g["met"] else ("quasi" if g.get("near", false) else "NO"))
 	print("FINE: ", Game.last_report.get("reason", "?"), " voto ", Game.last_report.get("grade", "?"), " valore ", Defs.fmt_money(Game.last_report.get("value", 0.0)), " x", snappedf(Game.last_report.get("multiple", 0.0), 0.1), " cagr ", Defs.fmt_pct(Game.last_report.get("cagr", 0.0)), " div ", Defs.fmt_money(Game.dividends_paid))

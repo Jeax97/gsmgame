@@ -77,7 +77,7 @@ static func radio_capacity(site: Dictionary, r: Dictionary, bw: float) -> float:
 		var ch := maxi(units * 8 - 1 - int(ceil(units / 4.0)), 1)
 		return Defs.erlang_capacity(ch) * Defs.MBPS_PER_ERL * sec
 	var used := minf(units * float(Defs.CAPACITY[t]["mhz"]), bw)
-	return used * float(Defs.TECHS[t]["eff"]) * sec
+	return used * Defs.tech_eff(t) * sec
 
 
 static func chunk_key(cx: int, cy: int) -> int:
