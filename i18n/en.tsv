@@ -616,7 +616,6 @@ illimitati	unlimited
 vuoto	empty
 nessuno	none
 guasto	fault
-attiva	active
 assente	none
 assegnata	assigned
 installazione	installing
@@ -639,3 +638,33 @@ Nessun sito saturo senza margini: usa prima il piano di capacità e la sectorizz
 Densificazione: avviati %d nuovi siti accanto alle celle sature.	Densification: %d new sites started next to saturated cells.
 Potenziamento capacità: %d siti collegati in fibra ottica.	Capacity upgrade: %d sites connected by fibre.
 Il piano collega in fibra %d siti con il ponte radio saturo.	The plan connects by fibre %d sites whose microwave link is saturated.
+Sectorizzazione	Sectorisation
+%d siti saturi passano da 3 a 6 settori (+85%% di capacità per settore aggiunto)	%d saturated sites go from 3 to 6 sectors (+85%% capacity per added sector)
+i %d più carichi	the %d busiest
+catena di supermercati	supermarket chain
+banca	bank
+operatore per stranieri	ethnic-market operator
+marchio giovane digitale	young digital brand
+operatore di rete fissa	fixed-line operator
+club calcistico	football club
+%s: %s non ha rinnovato l'accordo e porta i suoi %s clienti su un'altra rete.	%s: %s did not renew and moves its %s customers to another network.
+%s: %s rescinde l'accordo per la scarsa qualità della rete (%s clienti persi).	%s: %s terminates the agreement because of poor network quality (%s customers lost).
+%s: scade il contratto con %s. Rinnovo proposto a %s per cliente al mese.	%s: the contract with %s is expiring. Renewal proposed at %s per customer per month.
+%s, %s, vuole lanciare un operatore virtuale sulla tua rete: punta a %s clienti in 3-4 anni e offre %s per cliente al mese per %d mesi.	%s, a %s, wants to launch a virtual operator on your network: it targets %s customers in 3-4 years and offers %s per customer per month for %d months.
+Proposta di accordo MVNO	MVNO agreement proposal
+Rispondi entro 3 mesi dal pannello Mercato.	Reply within 3 months from the Market panel.
+Accordo firmato: %s è ora ospitato sulla tua rete in %s.	Agreement signed: %s is now hosted on your network in %s.
+%s: %s lascia la tua rete (%s clienti).	%s: %s leaves your network (%s customers).
+Ingrosso MVNO	MVNO wholesale
+Operatori virtuali (MVNO) sulla tua rete	Virtual operators (MVNOs) on your network
+Nessuna proposta per ora. Gli operatori virtuali cercano reti con buona copertura (oltre il 45%) e qualità (oltre il 70%): portano ricavi all'ingrosso ma occupano capacità.	No proposals yet. Virtual operators look for networks with good coverage (above 45%) and quality (above 70%): they bring wholesale revenue but use capacity.
+Clienti ospitati %s · ricavi all'ingrosso %s/mese	Hosted customers %s · wholesale revenue %s/month
+Canone/cliente	Fee/customer
+rinnovo	renewal
+proposta	proposal
+%d mesi	%d months
+perso	lost
+chiuso	closed
+Accetta	Accept
+Rifiuta	Decline
+scade tra %d mesi	expires in %d months

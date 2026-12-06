@@ -31,6 +31,7 @@ var history: Array = []
 var rng := RandomNumberGenerator.new()
 var mods: Array = []          # effetti degli eventi: {k, v, until, id}
 var events_done := {}
+var mvnos: Array = []        # operatori virtuali ospitati (vedi Mvno)
 
 
 ## Moltiplicatore attivo per una chiave (per "rate" ritorna i punti aggiuntivi).
@@ -362,7 +363,7 @@ func to_dict() -> Dictionary:
 		comps.append(cc)
 	return {"cid": cid, "competitors": comps, "holdings": holdings, "bands_released": bands_released, "auctions": auctions,
 		"offers": offers, "awareness": awareness, "marketing_budget": marketing_budget, "entered": entered,
-		"entered_year": entered_year, "last_pl": last_pl, "history": history, "mods": mods, "events_done": events_done}
+		"entered_year": entered_year, "last_pl": last_pl, "history": history, "mods": mods, "events_done": events_done, "mvnos": mvnos}
 
 
 func from_dict(country: Dictionary, d: Dictionary, p_seed: int) -> void:
@@ -389,6 +390,10 @@ func from_dict(country: Dictionary, d: Dictionary, p_seed: int) -> void:
 	for m in mods:
 		m["until"] = int(m["until"])
 	events_done = d.get("events_done", {})
+	mvnos = d.get("mvnos", [])
+	for m in mvnos:
+		for k in ["months", "expires"]:
+			m[k] = int(m.get(k, 0))
 	marketing_budget = d["marketing_budget"]
 	entered = d["entered"]
 	entered_year = int(d["entered_year"])

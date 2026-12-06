@@ -96,6 +96,22 @@ func refresh() -> void:
 				ch.add_child(UI.button(Defs.t("+%d siti") % n, func():
 					Game.apply_coverage_plan(cid, n)
 					refresh(), Defs.t("Costo stimato %s") % Defs.fmt_money(est)))
+		var sc := Game.split_candidates(cid)
+		if not sc.is_empty():
+			var sh := UI.hbox(8)
+			av.add_child(sh)
+			sh.add_child(UI.label("Sectorizzazione", 13, UI.TEXT, UI.font_semibold))
+			sh.add_child(UI.label(Defs.t("%d siti saturi passano da 3 a 6 settori (+85%% di capacità per settore aggiunto)") % sc.size(), 12, UI.DIM))
+			sh.add_child(UI.spacer())
+			for n in [10, 50]:
+				if n > sc.size() and n > 10:
+					continue
+				var est := 0.0
+				for s in sc.slice(0, n):
+					est += Game.split_cost(s)
+				sh.add_child(UI.button(Defs.t("i %d più carichi") % n, func():
+					Game.split_saturated(cid, n)
+					refresh(), Defs.t("Costo stimato %s") % Defs.fmt_money(est)))
 		if not radios.is_empty():
 			var dp := Game.densify_plan(cid, 200)
 			var dh := UI.hbox(8)

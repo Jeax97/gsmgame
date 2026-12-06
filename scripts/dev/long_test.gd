@@ -48,6 +48,9 @@ func _ready() -> void:
 			var n := 2 if bd["tech"] != "5G" else 1
 			if mk.blocks_free(b) >= n and mk.band_price(b, yf) * n * 1.4 < Game.cash:
 				Game.buy_spectrum(it, b, n)
+		for d in Mvno.deals(mk, "offer"):
+			if Game.net.country_quality(it) > 0.72:
+				Mvno.accept(mk, d)
 		if Game.month % 3 == 0:
 			Game.apply_capacity_plan(it)
 			var nsp := 0
@@ -125,6 +128,7 @@ func _ready() -> void:
 					sd += float(s["demand"][t])
 				if sd > float(Defs.BACKHAUL[s["backhaul"]]["cap_mbps"]):
 					bh += 1
+			print("   mvno=", Defs.fmt_int(Mvno.subs(mk)), " rev=", Defs.fmt_money(Mvno.revenue(mk)), " deals=", mk.mvnos.map(func(d): return "%s:%s" % [d["name"], d["status"]]))
 			print("   held=", mk.holdings["player"], " cap=", snappedf(Game.net.country_kpi(it, "capacity"), 1), " dem=", snappedf(Game.net.country_kpi(it, "demand"), 1), " congested=", Game.net.country_kpi(it, "congested"), " over(t)=", ut, " bh_over=", bh)
 	for g in Game.board.past.slice(0, 30):
 		print("  CdA ", g["year"], " ", g["label"], " -> ", Board.fmt_metric(g["kind"], g["final"]), " ", "OK" if g["met"] else ("quasi" if g.get("near", false) else "NO"))

@@ -236,7 +236,7 @@ func _create_default_offer(mk: CountryMarket) -> void:
 		if mk.tech_allowed(k, year):
 			t = k
 	var need := mk.data_demand_gb(year_f())
-	var base := (14.0 + 34.0 * exp(-0.11 * (year_f() - 1995.0 - mk.tech_delay * 0.5))) * mk.price_level
+	var base := (12.0 + 18.0 * exp(-0.11 * (year_f() - 1995.0 - mk.tech_delay * 0.5))) * mk.price_level
 	create_offer(mk, {"name": Defs.t("Prima"), "price": maxf(snappedf(base * 0.95, 0.5) - 0.01, 0.99), "minutes": snappedf(Defs.voice_demand_min(year_f()), 10.0),
 		"sms": 100, "gb": snappedf(need * 1.3, 0.5) if need > 0.5 else 0.0, "tech": t, "contract": "prepaid"})
 
@@ -499,9 +499,7 @@ func can_split(site: Dictionary) -> bool:
 func split_sectors(site: Dictionary) -> bool:
 	if not can_split(site):
 		return false
-	var cost := float(Defs.SECTOR_SPLIT["cost"]) * ensure_market(site["cid"]).cost_level
-	for r in site["radios"]:
-		cost += unit_cost(site["cid"], r["band"]) * Network.radio_units(r)
+	var cost := split_cost(site)
 	if not spend(cost, Defs.t("Sectorizzazione %s") % site["name"]):
 		return false
 	assets += cost
@@ -509,6 +507,31 @@ func split_sectors(site: Dictionary) -> bool:
 	add_log(Defs.t("Sito %s: antenne sostituite, ora %d settori (+70%% capacità circa).") % [site["name"], site["sectors"]], "build")
 	state_changed.emit()
 	return true
+
+
+## Siti saturi (oltre il 95%) che si possono ancora sectorizzare, i più carichi prima.
+func split_candidates(cid: int) -> Array:
+	var out: Array = sites.filter(func(s): return s["cid"] == cid and s["build_left"] <= 0 and float(s.get("max_util", 0.0)) >= 0.95 and can_split(s))
+	out.sort_custom(func(a, b): return float(a.get("max_util", 0.0)) > float(b.get("max_util", 0.0)))
+	return out
+
+
+func split_cost(site: Dictionary) -> float:
+	var cost := float(Defs.SECTOR_SPLIT["cost"]) * ensure_market(site["cid"]).cost_level
+	for r in site["radios"]:
+		cost += unit_cost(site["cid"], r["band"]) * Network.radio_units(r)
+	return cost
+
+
+func split_saturated(cid: int, n: int) -> int:
+	var k := 0
+	for s in split_candidates(cid).slice(0, n):
+		if not split_sectors(s):
+			break
+		k += 1
+	if k > 0:
+		_compute_loads(ensure_market(cid))
+	return k
 
 
 ## Stima delle unità necessarie a portare un apparato sotto la soglia di carico.
@@ -967,6 +990,7 @@ func _month_tick() -> void:
 		if not mk.entered:
 			continue
 		_compute_loads(mk)
+		Mvno.monthly(mk, rng)
 		var mres := Market.step_month(mk)
 		var pl := _finance_country(mk, mres)
 		for k in pl:
@@ -1117,6 +1141,14 @@ func _compute_loads(mk: CountryMarket) -> void:
 		sg[g] += n
 		var gb: float = o["gb"] if o["gb"] >= 0.0 else need * 2.5
 		gb_acc[g] += n * minf(minf(gb, need * 1.3), Market.TECH_GB_CAP[o["tech"]])
+	# clienti degli operatori virtuali ospitati: generazione massima delle nostre offerte
+	var mv := Mvno.subs(mk)
+	if mv > 0.0:
+		var gmax := 0
+		for o in mk.player_offers():
+			gmax = maxi(gmax, Market.offer_gen(o))
+		sg[gmax] += mv
+		gb_acc[gmax] += mv * minf(need * 0.8, Market.TECH_GB_CAP[Defs.GEN_ORDER[gmax]])
 	var mbps := [0.0, 0.0, 0.0, 0.0]
 	for g in 4:
 		var avg_gb: float = 0.0 if sg[g] <= 0.0 else gb_acc[g] / sg[g]
@@ -1178,10 +1210,11 @@ func _finance_country(mk: CountryMarket, mres: Dictionary) -> Dictionary:
 	var reg_fee := rev * 0.025
 	var mkt := mk.marketing_budget
 	var opex := site_opex + spectrum_fee + ic_out + care + cac + staff + mkt + it_cost + dealer + reg_fee
-	var revenue := rev + ic_in
+	var wholesale := Mvno.revenue(mk)
+	var revenue := rev + ic_in + wholesale
 	var mkt_scale := maxf(1e6 * pl_ * clampf(mk.total_pop / 30e6, 0.15, 5.0), 1.0)
 	mk.awareness = clampf(mk.awareness + (mkt / mkt_scale) * 0.035 * (1.0 - mk.awareness) - 0.004 * mk.awareness + net.country_cov_upto(mk.cid, 3) * 0.002, 0.0, 0.97)
-	mk.last_pl = {"revenue": revenue, "rev_services": rev, "ic_in": ic_in, "site_opex": site_opex, "spectrum_fee": spectrum_fee,
+	mk.last_pl = {"revenue": revenue, "rev_services": rev, "ic_in": ic_in, "wholesale": wholesale, "site_opex": site_opex, "spectrum_fee": spectrum_fee,
 		"ic_out": ic_out, "care": care, "cac": cac, "staff": staff, "it": it_cost, "dealer": dealer, "reg_fee": reg_fee, "term_rate": term, "marketing": mkt, "opex": opex, "ebitda": revenue - opex,
 		"gross_adds": pre + post, "subs": subs, "arpu": 0.0 if subs <= 0.0 else rev / subs}
 	return mk.last_pl

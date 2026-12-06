@@ -66,6 +66,7 @@ func refresh() -> void:
 	for c in mk.competitors:
 		if not mk.op_active(c["id"]) and float(c["founded"]) > yf:
 			pv.add_child(UI.label(Defs.t("In arrivo: %s ha ottenuto la licenza e prevede di lanciare il servizio nel %d.") % [c["name"], int(c["founded"])], 12, UI.AMBER))
+	_mvno_box(mk)
 	# storico quote
 	if mk.history.size() >= 2:
 		var ch := LineChart.new()
@@ -94,6 +95,50 @@ func refresh() -> void:
 		for o in mk.player_offers():
 			mine += float(o["subs"].get(seg, 0.0))
 		sv.add_child(UI.table_row([Defs.t(sd["label"]), Defs.fmt_pct(sd["share"], 0), "%.3f" % sd["price_w"], "%.1f" % sd["cov_w"], "%.1f" % sd["q_w"], Defs.fmt_int(mine)], sw))
+
+
+func _mvno_box(mk: CountryMarket) -> void:
+	if not mk.entered:
+		return
+	var p := UI.panel(UI.PANEL2, 14)
+	_v.add_child(p)
+	var v := UI.vbox(6)
+	p.add_child(v)
+	v.add_child(UI.caption("Operatori virtuali (MVNO) sulla tua rete"))
+	if mk.mvnos.is_empty():
+		v.add_child(UI.label("Nessuna proposta per ora. Gli operatori virtuali cercano reti con buona copertura (oltre il 45%) e qualità (oltre il 70%): portano ricavi all'ingrosso ma occupano capacità.", 13, UI.DIM))
+		return
+	v.add_child(UI.label(Defs.t("Clienti ospitati %s · ricavi all'ingrosso %s/mese") % [Defs.fmt_int(Mvno.subs(mk)), Defs.fmt_money(Mvno.revenue(mk))], 13))
+	var w := [170, 190, 110, 110, 120, 110]
+	v.add_child(UI.table_row(["Operatore", "Tipo", "Clienti", "Obiettivo", "Canone/cliente", "Stato"], w, true))
+	var mi := Game.month_index()
+	for d in mk.mvnos:
+		var st := ""
+		var col = null
+		match d["status"]:
+			"offer":
+				st = Defs.t("rinnovo") if d.get("renewal", false) else Defs.t("proposta")
+				col = UI.AMBER
+			"active":
+				st = Defs.t("%d mesi") % int(d["months"])
+				col = UI.GREEN
+			"lost":
+				st = Defs.t("perso")
+				col = UI.RED
+			_:
+				st = Defs.t("chiuso")
+				col = UI.FAINT
+		var row := UI.table_row([d["name"], Defs.t(d["kind"]), Defs.fmt_int(d["subs"]), Defs.fmt_int(d["target"]), Defs.fmt_money(d["rate"]), st], w, false,
+			[null, null, null, null, null, col])
+		if d["status"] == "offer":
+			row.add_child(UI.accent_button("Accetta", func():
+				Mvno.accept(mk, d)
+				refresh()))
+			row.add_child(UI.button("Rifiuta", func():
+				Mvno.decline(mk, d)
+				refresh()))
+			row.add_child(UI.label(Defs.t("scade tra %d mesi") % maxi(int(d["expires"]) - mi, 0), 12, UI.FAINT))
+		v.add_child(row)
 
 
 static func _year_labels(hist: Array) -> Array:
