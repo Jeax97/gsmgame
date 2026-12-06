@@ -1288,7 +1288,11 @@ func _advisor() -> void:
 		if hot.size() > 0:
 			hot.sort_custom(func(a, b): return float(a["max_util"]) > float(b["max_util"]))
 			var ex := ", ".join(hot.slice(0, 3).map(func(x): return "%s %s (%s)" % [x["name"], x["city"], Defs.fmt_pct(x["max_util"], 0)]))
-			_advise("hot%d" % mk.cid, 4, Defs.t("%s: %d siti saturi all'ora di punta, es. %s. Le chiamate cadono e i clienti se ne vanno: aggiungi TRX/portanti (Rete → Potenzia capacità), sectorizza i siti o costruisci siti vicini.") % [mk.name, hot.size(), ex], "warn")
+			_advise("hot%d" % mk.cid, 4, Defs.t("%s: %d siti saturi all'ora di punta, es. %s. Le chiamate cadono e i clienti se ne vanno: aggiungi TRX/portanti (Rete → Potenzia capacità), poi usa sectorizzazione e densificazione nella pianificazione automatica, oppure compra altro spettro.") % [mk.name, hot.size(), ex], "warn")
+		# proposte MVNO in scadenza
+		for d in Mvno.deals(mk, "offer"):
+			if int(d["expires"]) - month_index() <= 1:
+				_advise("mv%s" % d["id"], 6, Defs.t("%s: la proposta di %s scade il mese prossimo. Accettala o rifiutala nella scheda Mercato.") % [mk.name, d["name"]], "hint")
 		# competitività delle offerte
 		var yf := year_f()
 		for seg in Defs.SEGMENTS:

@@ -151,7 +151,7 @@ Fulmine su %s: apparati danneggiati, fuori servizio %d giorni.	Lightning strike 
 Furto di cavi in rame al sito %s: fuori servizio %d giorni.	Copper cable theft at site %s: off air for %d days.
 Guasto all'alimentazione del sito %s: fuori servizio %d giorni.	Power failure at site %s: off air for %d days.
 Vandalismo al sito %s: fuori servizio %d giorni.	Vandalism at site %s: off air for %d days.
-%s: %d siti saturi all'ora di punta, es. %s. Le chiamate cadono e i clienti se ne vanno: aggiungi TRX/portanti (Rete → Potenzia capacità), sectorizza i siti o costruisci siti vicini.	%s: %d sites saturated at busy hour, e.g. %s. Calls are dropped and customers leave: add TRX/carriers (Network → Upgrade capacity), split sectors or build nearby sites.
+%s: %d siti saturi all'ora di punta, es. %s. Le chiamate cadono e i clienti se ne vanno: aggiungi TRX/portanti (Rete → Potenzia capacità), poi usa sectorizzazione e densificazione nella pianificazione automatica, oppure compra altro spettro.	%s: %d sites saturated at busy hour, e.g. %s. Calls drop and customers leave: add TRX/carriers (Network → Upgrade capacity), then use sectorisation and densification in automatic planning, or buy more spectrum.
 %s: per il segmento %s le tue offerte sono poco attraenti. La migliore rivale è \"%s\" di %s a %s/mese.	%s: your plans are unattractive to the %s segment. The best rival is \"%s\" by %s at %s/month.
 Liquidità in esaurimento: con le perdite attuali restano circa %d mesi di autonomia (credito incluso).	Cash running out: at current losses you have about %d months left (credit included).
 Partita salvata nello slot %s.	Game saved in slot %s.
@@ -670,8 +670,8 @@ Accetta	Accept
 Rifiuta	Decline
 scade tra %d mesi	expires in %d months
 Area coperta (%s)	Area covered (%s)
-
 Nella scheda Rete trovi i pianificatori: il piano di capacità aggiunge TRX e portanti fino al limite dello spettro e collega in fibra i siti con il ponte radio saturo; il piano di copertura costruisce tralicci nelle città e nelle zone popolate ancora scoperte; la sectorizzazione porta i siti saturi a 6 settori; la densificazione costruisce nuovi siti a 1–2 km da quelli saturi che non hanno più margini.	In the Network tab you find the planners: the capacity plan adds TRX and carriers up to the spectrum limit and connects by fibre the sites whose microwave link is saturated; the coverage plan builds towers in the cities and populated areas still uncovered; sectorisation takes saturated sites to 6 sectors; densification builds new sites 1–2 km from saturated sites that have no headroom left.
 Il traffico dati cresce del 40–60% l'anno: senza investimenti continui la qualità scende, i clienti se ne vanno e il CdA perde fiducia.	Data traffic grows 40–60% a year: without continuous investment quality drops, customers leave and the board loses confidence.
 Operatori virtuali (MVNO)	Virtual operators (MVNOs)
 Con buona copertura e qualità ricevi proposte da operatori virtuali (supermercati, banche, marchi digitali). Pagano un canone mensile per cliente ospitato, ma i loro clienti usano la tua rete. Se la qualità scende sotto il 50% possono rescindere; alla scadenza propongono il rinnovo a un canone più basso.	With good coverage and quality you receive proposals from virtual operators (supermarkets, banks, digital brands). They pay a monthly fee per hosted customer, but their customers use your network. If quality falls below 50% they may terminate; at expiry they propose renewal at a lower fee.
+%s: la proposta di %s scade il mese prossimo. Accettala o rifiutala nella scheda Mercato.	%s: the proposal from %s expires next month. Accept or decline it in the Market tab.
