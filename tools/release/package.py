@@ -34,6 +34,9 @@ def main():
     a = ap.parse_args()
     if not os.path.exists(os.path.join(DATA, "countries.json")):
         sys.exit("Dati mancanti: esegui prima tools/worldgen/build_world.py")
+    # build/ non deve essere importato da Godot (conterrebbe una seconda copia dei dati)
+    os.makedirs(os.path.join(ROOT, "build"), exist_ok=True)
+    open(os.path.join(ROOT, "build", ".gdignore"), "w").close()
     for plat in a.platforms.split(","):
         out = os.path.join(ROOT, OUT[plat])
         os.makedirs(os.path.dirname(out), exist_ok=True)

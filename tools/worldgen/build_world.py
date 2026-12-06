@@ -202,11 +202,14 @@ def build_cities(countries):
             continue
         name = f[1]
         gid = int(f[0])
-        if gid in it_names:
+        rec = {}
+        if gid in it_names and it_names[gid] != name:
+            rec["en"] = name          # nome internazionale, usato con l'interfaccia in inglese
             name = it_names[gid]
             renamed += 1
-        out.append({"n": name, "lat": round(float(f[4]), 4), "lon": round(float(f[5]), 4), "p": pop, "cc": f[8],
+        rec.update({"n": name, "lat": round(float(f[4]), 4), "lon": round(float(f[5]), 4), "p": pop, "cc": f[8],
                     "cap": 2 if fc == "PPLC" else (1 if fc in ("PPLA",) else 0)})
+        out.append(rec)
     out.sort(key=lambda c: -c["p"])
     log("città:", len(out), "con nome italiano:", renamed)
     with open(os.path.join(OUT, "cities.json"), "w", encoding="utf-8") as fp:

@@ -77,7 +77,10 @@ func _load_countries() -> void:
 
 func _load_cities() -> void:
 	cities = JSON.parse_string(FileAccess.get_file_as_string(base_dir + "/cities.json"))
+	var en := Defs.is_english()
 	for c in cities:
+		if en and c.has("en"):
+			c["n"] = c["en"]
 		c["gx"] = lon_to_gx(c["lon"])
 		c["gy"] = lat_to_gy(c["lat"])
 		c["p"] = int(c["p"])

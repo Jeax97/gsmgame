@@ -26,10 +26,11 @@ static var _theme: Theme
 
 
 static func _load_font(path: String) -> Font:
-	var f := FontFile.new()
-	var err := f.load_dynamic_font(path)
-	if err != OK:
+	# il font importato è l'unico presente nelle build esportate (il .woff2 grezzo non viene incluso)
+	var res := load(path) as FontFile
+	if res == null:
 		return ThemeDB.fallback_font
+	var f := res.duplicate() as FontFile
 	f.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
 	f.hinting = TextServer.HINTING_LIGHT
 	f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_AUTO

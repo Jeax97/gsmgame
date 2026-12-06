@@ -18,11 +18,13 @@ Fondi un operatore mobile in uno dei ~200 paesi del mondo, a partire dal 1995 (G
   - portanti 3G/4G/5G;
   - sectorizzazione a 6 settori;
   - backhaul in ponte radio o fibra;
-  - pianificatore automatico della capacità.
+  - pianificazione automatica: capacità (con passaggio a fibra), copertura di città e zone popolate, sectorizzazione in blocco, densificazione accanto ai siti saturi, rollout per banda;
+  - efficienza spettrale che evolve con l'epoca (R99→HSPA+, LTE→LTE-A, NR).
 - **Mercato**:
   - tre segmenti (giovani, famiglie, business) con scelta logit su prezzo, minuti, dati, copertura, qualità e marchio;
   - penetrazione SIM storica, churn, rimodulazioni;
   - concorrenti con strategie diverse.
+- **Operatori virtuali (MVNO)**: proposte di accordo all'ingrosso che portano ricavi ma occupano capacità; se la qualità crolla rescindono.
 - **Economia**: conto economico realistico, con interconnessione a tariffe in calo, CAC, rete vendita, canoni, personale, IT, marketing, debito e dividendi.
 - **Eventi storici**: ricaricabili, portabilità del numero, bolla dot-com, smartphone, crisi 2008, pandemia, crisi energetica. A questi si aggiungono eventi casuali come guasti, scioperi e maltempo.
 - **Consiglio di amministrazione**: obiettivi annuali e fiducia; se arriva a zero vieni sostituito.
@@ -58,7 +60,7 @@ python3 tools/release/package.py            # Linux, Windows e macOS in build/
 python3 tools/release/package.py --link     # come sopra, con i dati collegati invece che copiati
 ```
 
-I dati del mondo vengono copiati accanto all'eseguibile (`data/world`). Su macOS vanno in `Contents/Resources/data/world`.
+I dati del mondo vengono copiati accanto all'eseguibile (`data/world`); il pacchetto del gioco pesa circa 70-85 MB. Su macOS vanno in `Contents/Resources/data/world`.
 Per la pubblicazione su macOS servono la firma e la notarizzazione Apple.
 Se nella build è presente il plugin GodotSteam, i traguardi usano gli stessi identificativi di Steamworks.
 
