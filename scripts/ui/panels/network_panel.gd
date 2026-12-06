@@ -105,7 +105,7 @@ func refresh() -> void:
 			var sh := UI.hbox(8)
 			av.add_child(sh)
 			sh.add_child(UI.label("Sectorizzazione", 13, UI.TEXT, UI.font_semibold))
-			sh.add_child(UI.label(Defs.t("%d siti saturi passano da 3 a 6 settori (+85%% di capacità per settore aggiunto)") % sc.size(), 12, UI.DIM))
+			sh.add_child(UI.label(Defs.t("%d siti saturi passano da 3 a 6 settori (circa +85%% di capacità)") % sc.size(), 12, UI.DIM))
 			sh.add_child(UI.spacer())
 			for n in [10, 50]:
 				if n > sc.size() and n > 10:

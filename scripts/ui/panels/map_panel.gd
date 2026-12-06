@@ -444,7 +444,7 @@ func _site_inspector(s: Dictionary) -> void:
 		for r0 in s["radios"]:
 			spc += Game.unit_cost(s["cid"], r0["band"]) * Network.radio_units(r0)
 		var spb := UI.button("Sectorizza a 6", func(): Game.split_sectors(s); _refresh_inspector(),
-			Defs.t("Sostituisce le antenne con 6 settori più stretti: circa +70%% di capacità, stessa copertura. Costo %s") % Defs.fmt_money(spc))
+			Defs.t("Sostituisce le antenne con 6 settori più stretti: circa +85%% di capacità, stessa copertura. Costo %s") % Defs.fmt_money(spc))
 		spb.custom_minimum_size = Vector2(0, 22)
 		sech.add_child(spb)
 	_inspector.add_child(sech)

@@ -24,9 +24,16 @@ const SECTIONS := [
 		"Il numero massimo di TRX per settore dipende dallo spettro: portanti disponibili diviso il fattore di riuso effettivo (circa 7 con frequency hopping), fino a 12.",
 	]],
 	["Capacità 3G / 4G / 5G", [
-		"Le reti a pacchetto si dimensionano in Mbps: banda usata × efficienza spettrale × settori. UMTS ≈ 0,55 bit/s/Hz, LTE ≈ 1,65, NR ≈ 3,6.",
-		"Ogni apparato parte con una portante; aggiungendone altre (fino allo spettro posseduto) aumenti la capacità. La sectorizzazione a 6 settori dà circa +70% senza nuovi siti.",
+		"Le reti a pacchetto si dimensionano in Mbps: banda usata × efficienza spettrale × settori. L'efficienza migliora con gli anni: UMTS da 0,45 (2002) a 1,05 bit/s/Hz (HSPA+, 2013), LTE da 1,35 a 2,3 (LTE-Advanced), NR da 3 a 5.",
+		"Ogni apparato parte con una portante; aggiungendone altre (fino allo spettro posseduto) aumenti la capacità. La sectorizzazione a 6 settori dà circa +85% senza nuovi siti.",
 		"Il backhaul limita tutto il sito: un ponte radio porta 400 Mbps, la fibra 10 Gbps.",
+	]],
+	["Pianificazione automatica", [
+		"Nella scheda Rete trovi i pianificatori: il piano di capacità aggiunge TRX e portanti fino al limite dello spettro e collega in fibra i siti con il ponte radio saturo; il piano di copertura costruisce tralicci nelle città e nelle zone popolate ancora scoperte; la sectorizzazione porta i siti saturi a 6 settori; la densificazione costruisce nuovi siti a 1–2 km da quelli saturi che non hanno più margini.",
+		"Il traffico dati cresce del 40–60% l'anno: senza investimenti continui la qualità scende, i clienti se ne vanno e il CdA perde fiducia.",
+	]],
+	["Operatori virtuali (MVNO)", [
+		"Con buona copertura e qualità ricevi proposte da operatori virtuali (supermercati, banche, marchi digitali). Pagano un canone mensile per cliente ospitato, ma i loro clienti usano la tua rete. Se la qualità scende sotto il 50% possono rescindere; alla scadenza propongono il rinnovo a un canone più basso.",
 	]],
 	["Mercato e clienti", [
 		"Tre segmenti (giovani, famiglie, business) scelgono con un modello logit: prezzo, minuti, SMS, dati, copertura, qualità della rete e notorietà del marchio. Puoi conquistare solo chi vive nelle zone coperte.",

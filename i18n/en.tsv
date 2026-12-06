@@ -122,7 +122,7 @@ Sito %s: %s al massimo consentito dallo spettro (%d per settore).	Site %s: %s at
 Capacità %s su %s	%s capacity on %s
 Sito %s: %s portato a %d %s per settore.	Site %s: %s raised to %d %s per sector.
 Sectorizzazione %s	Sector split %s
-Sito %s: antenne sostituite, ora %d settori (+70%% capacità circa).	Site %s: antennas replaced, now %d sectors (about +70%% capacity).
+Sito %s: antenne sostituite, ora %d settori (+85%% capacità circa).	Site %s: antennas replaced, now %d sectors (about +85%% capacity).
 Potenziamento capacità: %d unità radio aggiunte su %d apparati.	Capacity upgrade: %d radio units added on %d radios.
 Sito %s dismesso.	Site %s decommissioned.
 Utilizzata linea di credito per %s: %s.	Credit line used for %s: %s.
@@ -386,8 +386,8 @@ Un TRX GSM occupa una portante da 200 kHz con 8 timeslot. Tolti i canali di segn
 Il traffico sostenibile si calcola con la formula di Erlang B al 2% di blocco: con 22 canali si servono circa 14,9 Erlang, con 46 circa 36,5 (efficienza di trunking). Un abbonato genera circa 25 mErlang nell'ora di punta.	Sustainable traffic is computed with the Erlang B formula at 2% blocking: 22 channels carry about 14.9 Erlang, 46 about 36.5 (trunking efficiency). A subscriber generates about 25 mErlang at busy hour.
 Il numero massimo di TRX per settore dipende dallo spettro: portanti disponibili diviso il fattore di riuso effettivo (circa 7 con frequency hopping), fino a 12.	The maximum number of TRX per sector depends on spectrum: available carriers divided by the effective reuse factor (about 7 with frequency hopping), up to 12.
 Capacità 3G / 4G / 5G	3G / 4G / 5G capacity
-Le reti a pacchetto si dimensionano in Mbps: banda usata × efficienza spettrale × settori. UMTS ≈ 0,55 bit/s/Hz, LTE ≈ 1,65, NR ≈ 3,6.	Packet networks are dimensioned in Mbps: bandwidth used × spectral efficiency × sectors. UMTS ≈ 0.55 bit/s/Hz, LTE ≈ 1.65, NR ≈ 3.6.
-Ogni apparato parte con una portante; aggiungendone altre (fino allo spettro posseduto) aumenti la capacità. La sectorizzazione a 6 settori dà circa +70% senza nuovi siti.	Each radio starts with one carrier; adding more (up to the spectrum you hold) increases capacity. Splitting to 6 sectors gives about +70% without new sites.
+Le reti a pacchetto si dimensionano in Mbps: banda usata × efficienza spettrale × settori. L'efficienza migliora con gli anni: UMTS da 0,45 (2002) a 1,05 bit/s/Hz (HSPA+, 2013), LTE da 1,35 a 2,3 (LTE-Advanced), NR da 3 a 5.	Packet networks are dimensioned in Mbps: used bandwidth × spectral efficiency × sectors. Efficiency improves over the years: UMTS from 0.45 (2002) to 1.05 bit/s/Hz (HSPA+, 2013), LTE from 1.35 to 2.3 (LTE-Advanced), NR from 3 to 5.
+Ogni apparato parte con una portante; aggiungendone altre (fino allo spettro posseduto) aumenti la capacità. La sectorizzazione a 6 settori dà circa +85% senza nuovi siti.	Each radio starts with one carrier; adding more (up to the spectrum you hold) increases capacity. Splitting to 6 sectors gives about +85% without new sites.
 Il backhaul limita tutto il sito: un ponte radio porta 400 Mbps, la fibra 10 Gbps.	Backhaul limits the whole site: a microwave link carries 400 Mbps, fibre 10 Gbps.
 Mercato e clienti	Market and customers
 Tre segmenti (giovani, famiglie, business) scelgono con un modello logit: prezzo, minuti, SMS, dati, copertura, qualità della rete e notorietà del marchio. Puoi conquistare solo chi vive nelle zone coperte.	Three segments (youth, families, business) choose with a logit model: price, minutes, SMS, data, coverage, network quality and brand awareness. You can only win people who live in covered areas.
@@ -444,7 +444,7 @@ Altezza antenne	Antenna height
 Potenza TX / EIRP	TX power / EIRP
 Settori	Sectors
 Sectorizza a 6	Split to 6
-Sostituisce le antenne con 6 settori più stretti: circa +70%% di capacità, stessa copertura. Costo %s	Replaces the antennas with 6 narrower sectors: about +70%% capacity, same coverage. Cost %s
+Sostituisce le antenne con 6 settori più stretti: circa +85%% di capacità, stessa copertura. Costo %s	Replaces the antennas with 6 narrower sectors: about +85%% capacity, same coverage. Cost %s
 Permessi e lavori: %d giorni rimanenti	Permits and works: %d days left
 Apparati radio	Radios
 port.	carr.
@@ -640,7 +640,7 @@ Densificazione: avviati %d nuovi siti accanto alle celle sature.	Densification: 
 Potenziamento capacità: %d siti collegati in fibra ottica.	Capacity upgrade: %d sites connected by fibre.
 Il piano collega in fibra %d siti con il ponte radio saturo.	The plan connects by fibre %d sites whose microwave link is saturated.
 Sectorizzazione	Sectorisation
-%d siti saturi passano da 3 a 6 settori (+85%% di capacità per settore aggiunto)	%d saturated sites go from 3 to 6 sectors (+85%% capacity per added sector)
+%d siti saturi passano da 3 a 6 settori (circa +85%% di capacità)	%d saturated sites go from 3 to 6 sectors (about +85%% capacity)
 i %d più carichi	the %d busiest
 catena di supermercati	supermarket chain
 banca	bank
@@ -670,3 +670,8 @@ Accetta	Accept
 Rifiuta	Decline
 scade tra %d mesi	expires in %d months
 Area coperta (%s)	Area covered (%s)
+
+Nella scheda Rete trovi i pianificatori: il piano di capacità aggiunge TRX e portanti fino al limite dello spettro e collega in fibra i siti con il ponte radio saturo; il piano di copertura costruisce tralicci nelle città e nelle zone popolate ancora scoperte; la sectorizzazione porta i siti saturi a 6 settori; la densificazione costruisce nuovi siti a 1–2 km da quelli saturi che non hanno più margini.	In the Network tab you find the planners: the capacity plan adds TRX and carriers up to the spectrum limit and connects by fibre the sites whose microwave link is saturated; the coverage plan builds towers in the cities and populated areas still uncovered; sectorisation takes saturated sites to 6 sectors; densification builds new sites 1–2 km from saturated sites that have no headroom left.
+Il traffico dati cresce del 40–60% l'anno: senza investimenti continui la qualità scende, i clienti se ne vanno e il CdA perde fiducia.	Data traffic grows 40–60% a year: without continuous investment quality drops, customers leave and the board loses confidence.
+Operatori virtuali (MVNO)	Virtual operators (MVNOs)
+Con buona copertura e qualità ricevi proposte da operatori virtuali (supermercati, banche, marchi digitali). Pagano un canone mensile per cliente ospitato, ma i loro clienti usano la tua rete. Se la qualità scende sotto il 50% possono rescindere; alla scadenza propongono il rinnovo a un canone più basso.	With good coverage and quality you receive proposals from virtual operators (supermarkets, banks, digital brands). They pay a monthly fee per hosted customer, but their customers use your network. If quality falls below 50% they may terminate; at expiry they propose renewal at a lower fee.

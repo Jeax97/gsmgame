@@ -504,7 +504,7 @@ func split_sectors(site: Dictionary) -> bool:
 		return false
 	assets += cost
 	site["sectors"] = int(Defs.SECTOR_SPLIT["to"])
-	add_log(Defs.t("Sito %s: antenne sostituite, ora %d settori (+70%% capacità circa).") % [site["name"], site["sectors"]], "build")
+	add_log(Defs.t("Sito %s: antenne sostituite, ora %d settori (+85%% capacità circa).") % [site["name"], site["sectors"]], "build")
 	state_changed.emit()
 	return true
 
