@@ -9,6 +9,8 @@ signal log_added(entry: Dictionary)
 signal game_started
 signal game_over(reason: String)
 signal speed_changed(speed: int)
+signal achievement_unlocked(id: String)
+signal event_popup(country: String, title: String, text: String, effects: String)
 
 const DAYS_IN_MONTH := [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 const SPEED_SEC_PER_DAY := [0.0, 0.40, 0.12, 0.035]
@@ -57,7 +59,51 @@ var end_year := 0            # 0 = partita senza fine
 var initial_cash := 0.0
 var finished := false
 var last_report := {}
+var dividends_paid := 0.0
 var _advice_cd := {}         # chiave consiglio -> mese_index dell'ultimo avviso
+
+
+# ------------------------------------------------------------------ audio
+
+const SFX := ["click", "ok", "build", "alert", "money", "spectrum", "goal"]
+var _sfx := {}
+var _sfx_last := {}
+var _sfx_players: Array = []
+var sfx_enabled := true
+var headless_test := false   # test automatici: niente traguardi né albo d'oro
+
+
+func play_sfx(name: String) -> void:
+	if not sfx_enabled or DisplayServer.get_name() == "headless":
+		return
+	if _sfx.is_empty():
+		for n in SFX:
+			_sfx[n] = load("res://assets/sfx/%s.wav" % n)
+		for i in 6:
+			var p := AudioStreamPlayer.new()
+			add_child(p)
+			_sfx_players.append(p)
+	var now := Time.get_ticks_msec()
+	if now - int(_sfx_last.get(name, -10000)) < (60 if name == "click" else 450):
+		return
+	_sfx_last[name] = now
+	for p in _sfx_players:
+		if not p.playing:
+			p.stream = _sfx[name]
+			p.play()
+			return
+
+
+func _sfx_for_log(text: String, kind: String) -> void:
+	if text.begins_with("Obiettivo raggiunto"):
+		play_sfx("goal")
+		return
+	match kind:
+		"ok": play_sfx("ok")
+		"build": play_sfx("build")
+		"danger": play_sfx("alert")
+		"money": play_sfx("money")
+		"spectrum": play_sfx("spectrum")
 
 
 func ensure_geo() -> bool:
@@ -102,6 +148,7 @@ func new_game(params: Dictionary) -> void:
 	finished = false
 	cash = float(ERA_CASH.get(start_year, 300e6)) * scale * float(DIFFICULTY[difficulty]["cash"])
 	initial_cash = cash
+	dividends_paid = 0.0
 	mk.entered = true
 	mk.entered_year = year
 	mk.awareness = 0.03
@@ -307,6 +354,9 @@ func permit_days(type: String, gx: int, gy: int) -> int:
 	var base: int = Defs.SITE_TYPES[type]["days"]
 	var cl := geo.clutter(gx, gy)
 	var f := 1.0
+	var cid := geo.country_at(gx, gy)
+	if markets.has(cid):
+		f *= markets[cid].mod("permits")
 	if cl == Defs.Clutter.DENSE:
 		f = 1.5
 	elif cl == Defs.Clutter.URBAN:
@@ -667,6 +717,8 @@ func _month_tick() -> void:
 				mk.auctions.erase(b)
 				if mk.entered:
 					add_log("%s: asta %s chiusa. Blocchi residui: %d." % [mk.name, Defs.BANDS[b]["label"], mk.blocks_free(b)], "spectrum")
+		IndustryEvents.check(mk, rng)
+		mk.prune_mods()
 		if not mk.entered:
 			continue
 		_compute_loads(mk)
@@ -683,6 +735,8 @@ func _month_tick() -> void:
 	_company_finance(tot)
 	_random_events()
 	_advisor()
+	if not headless_test:
+		Achievements.check_monthly()
 	var verdict := board.monthly()
 	if verdict != "" and running:
 		finish_game(verdict, false)
@@ -698,6 +752,10 @@ func _month_tick() -> void:
 	month_passed.emit()
 	state_changed.emit()
 	network_changed.emit()
+
+
+func home_mod_rate() -> float:
+	return markets[home_cid].mod("rate") if markets.has(home_cid) else 0.0
 
 
 func diff(k: String) -> float:
@@ -716,29 +774,46 @@ func company_value() -> float:
 	return maxf(annual, 0.0) * mult + cash - debt + assets * 0.25
 
 
-static func grade_for(multiple: float) -> Array:
-	if multiple >= 25.0:
+## Voto dal rendimento annuo composto per l'azionista (valore finale + dividendi).
+static func grade_for(cagr: float) -> Array:
+	if cagr >= 0.30:
 		return ["S", "Leggenda delle telecomunicazioni"]
-	if multiple >= 12.0:
+	if cagr >= 0.22:
 		return ["A", "Eccellente"]
-	if multiple >= 6.0:
+	if cagr >= 0.15:
 		return ["B", "Ottimo"]
-	if multiple >= 2.5:
+	if cagr >= 0.08:
 		return ["C", "Buono"]
-	if multiple >= 1.0:
+	if cagr >= 0.02:
 		return ["D", "Sufficiente"]
 	return ["E", "Insufficiente"]
+
+
+## Distribuisce un dividendo agli azionisti: aumenta la fiducia del CdA.
+func pay_dividend(amount: float) -> bool:
+	if amount <= 0.0 or amount > cash or debt > 0.0:
+		return false
+	cash -= amount
+	dividends_paid += amount
+	var val := maxf(company_value(), 1.0)
+	var gain := clampf(amount / val * 120.0, 0.0, 12.0)
+	board.confidence = clampf(board.confidence + gain, 0.0, 100.0)
+	add_log("Distribuito un dividendo di %s agli azionisti. Fiducia del CdA +%d." % [Defs.fmt_money(amount), int(gain)], "money")
+	state_changed.emit()
+	return true
 
 
 ## Riepilogo finale della partita.
 func final_report(reason: String, success: bool) -> Dictionary:
 	var val := company_value()
-	var mult := val / maxf(initial_cash, 1.0)
+	var mult := (val + dividends_paid) / maxf(initial_cash, 1.0)
 	if not success:
 		mult *= 0.5
-	var g := grade_for(mult)
+	var yrs := maxf(year_f() - float(start_year), 1.0)
+	var cagr := pow(maxf(mult, 0.0001), 1.0 / yrs) - 1.0
+	var g := grade_for(cagr)
 	var mk := market(home_cid)
-	return {"reason": reason, "success": success, "value": val, "multiple": mult, "grade": g[0], "grade_label": g[1],
+	return {"reason": reason, "success": success, "value": val, "multiple": mult, "cagr": cagr, "dividends": dividends_paid, "grade": g[0], "grade_label": g[1],
 		"company": company["name"], "country": mk.name if mk else "", "start_year": start_year, "end": "%s %d" % [Defs.MONTHS_IT[month - 1], year],
 		"subs": player_subs(), "share": mk.market_share("player") if mk else 0.0, "markets": entered_markets().size(),
 		"sites": sites.size(), "cov": net.country_cov_upto(home_cid, 3), "quality": net.country_quality(home_cid),
@@ -754,7 +829,9 @@ func finish_game(reason: String, success: bool) -> void:
 	set_speed(0)
 	var rep := final_report(reason, success)
 	last_report = rep
-	_store_record(rep)
+	if not headless_test:
+		_store_record(rep)
+		Achievements.check_final(rep)
 	game_over.emit(reason)
 
 
@@ -763,7 +840,7 @@ func _store_record(rep: Dictionary) -> void:
 	var r := rep.duplicate()
 	r.erase("reason")
 	recs.append(r)
-	recs.sort_custom(func(a, b): return float(a["multiple"]) > float(b["multiple"]))
+	recs.sort_custom(func(a, b): return float(a.get("cagr", 0.0)) > float(b.get("cagr", 0.0)))
 	recs = recs.slice(0, 15)
 	var f := FileAccess.open(RECORDS_PATH, FileAccess.WRITE)
 	if f:
@@ -816,6 +893,7 @@ func _finance_country(mk: CountryMarket, mres: Dictionary) -> Dictionary:
 			post += ga
 	var pl_ := mk.price_level
 	var cl := mk.cost_level
+	var pw := mk.mod("power")
 	# interconnessione: tariffa di terminazione per minuto, in calo con la regolazione.
 	# Il traffico verso/da altre reti cresce quanto più piccola è la tua quota.
 	var yf := year_f()
@@ -834,7 +912,7 @@ func _finance_country(mk: CountryMarket, mres: Dictionary) -> Dictionary:
 		if s["build_left"] > 0:
 			site_opex += float(st["rent"]) * 0.5 * cl
 			continue
-		site_opex += (float(st["rent"]) + float(st["power"]) * (0.6 + 0.4 * clampf(float(s.get("max_util", 0.0)), 0.0, 1.0))) * cl
+		site_opex += (float(st["rent"]) + float(st["power"]) * pw * (0.6 + 0.4 * clampf(float(s.get("max_util", 0.0)), 0.0, 1.0))) * cl
 		site_opex += float(Defs.BACKHAUL[s["backhaul"]]["opex"]) * cl
 		for r in s["radios"]:
 			var t := Network.band_tech(r["band"])
@@ -870,7 +948,7 @@ func _company_finance(tot: Dictionary) -> void:
 	var ebitda := revenue - opex
 	var dep := assets * 0.0085
 	assets -= dep
-	var interest := debt * interest_rate / 12.0
+	var interest := debt * (interest_rate + home_mod_rate() / 100.0) / 12.0
 	var ebt := ebitda - dep - interest
 	var tax := maxf(0.0, ebt) * 0.24
 	var net_income := ebt - tax
@@ -969,6 +1047,7 @@ func add_log(text: String, kind := "info") -> void:
 	if logs.size() > 400:
 		logs.pop_back()
 	log_added.emit(e)
+	_sfx_for_log(text, kind)
 
 
 # ------------------------------------------------------------------ salvataggio
@@ -988,7 +1067,7 @@ func save_game(slot := "1") -> bool:
 		"seed": seed_value, "start_year": start_year, "year": year, "month": month, "day": day, "cash": cash, "debt": debt,
 		"assets": assets, "home_cid": home_cid, "sites": sites, "next_site_id": next_site_id, "next_offer_id": _next_offer_id,
 		"markets": mks, "history": history, "logs": logs.slice(0, 100), "last_pl": last_pl, "board": board.to_dict(),
-		"difficulty": difficulty, "end_year": end_year, "initial_cash": initial_cash}
+		"difficulty": difficulty, "end_year": end_year, "initial_cash": initial_cash, "dividends_paid": dividends_paid}
 	var f := FileAccess.open(_slot_path(slot), FileAccess.WRITE)
 	if f == null:
 		return false
@@ -1076,6 +1155,7 @@ func load_game(slot := "1") -> bool:
 	difficulty = int(data.get("difficulty", 1))
 	end_year = int(data.get("end_year", 0))
 	initial_cash = float(data.get("initial_cash", 140e6))
+	dividends_paid = float(data.get("dividends_paid", 0.0))
 	finished = false
 	_advice_cd = {}
 	rng.seed = seed_value * 7 + month_index()

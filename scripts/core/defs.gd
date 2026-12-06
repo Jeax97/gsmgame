@@ -56,7 +56,7 @@ const CAPACITY := {
 	"5G": {"unit": "portante", "units": "portanti", "mhz": 100.0, "base": 1, "cost": 22000.0, "opex": 140.0},
 }
 ## Riuso di frequenza GSM effettivo (con frequency hopping): portanti per settore = portanti / riuso
-const GSM_REUSE := 4.0
+const GSM_REUSE := 7.0
 const GSM_MAX_TRX := 12
 ## Sectorizzazione: passaggio da 3 a 6 settori (guadagno ~85% per settore aggiuntivo)
 const SECTOR_SPLIT := {"cost": 45000.0, "days": 20, "to": 6, "eff": 0.85}

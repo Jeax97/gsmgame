@@ -12,6 +12,9 @@ func _ready() -> void:
 	if "--perftest" in args:
 		add_child(load("res://scripts/dev/perf_test.gd").new())
 		return
+	if "--longtest" in args:
+		add_child(load("res://scripts/dev/long_test.gd").new())
+		return
 	if "--simtest" in args:
 		add_child(load("res://scripts/dev/sim_test.gd").new())
 		return

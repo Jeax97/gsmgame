@@ -29,6 +29,27 @@ var entered_year := 0
 var last_pl := {}
 var history: Array = []
 var rng := RandomNumberGenerator.new()
+var mods: Array = []          # effetti degli eventi: {k, v, until, id}
+var events_done := {}
+
+
+## Moltiplicatore attivo per una chiave (per "rate" ritorna i punti aggiuntivi).
+func mod(k: String) -> float:
+	var mi: int = Game.month_index()
+	var r := 0.0 if k == "rate" else 1.0
+	for m in mods:
+		if m["k"] != k or (int(m["until"]) >= 0 and mi >= int(m["until"])):
+			continue
+		if k == "rate":
+			r += float(m["v"])
+		else:
+			r *= float(m["v"])
+	return r
+
+
+func prune_mods() -> void:
+	var mi: int = Game.month_index()
+	mods = mods.filter(func(m): return int(m["until"]) < 0 or mi < int(m["until"]))
 
 
 func setup(country: Dictionary, year: int, p_seed: int) -> void:
@@ -144,7 +165,7 @@ func sim_penetration(year_f: float) -> float:
 
 
 func data_demand_gb(year_f: float) -> float:
-	return Defs.data_demand_gb(year_f - tech_delay * 0.7) * clampf(0.4 + price_level, 0.4, 1.3)
+	return Defs.data_demand_gb(year_f - tech_delay * 0.7) * clampf(0.4 + price_level, 0.4, 1.3) * mod("data")
 
 
 func comp_coverage(c: Dictionary, t: String, year_f: float) -> float:
@@ -211,10 +232,24 @@ func _make_competitor_offers(year: int) -> void:
 
 
 func refresh_competitor_offers(yf: float) -> void:
+	var notes := {}
 	for o in offers:
 		if o["op"] == "player":
 			continue
+		var old_p: float = o["price"]
+		var old_t: String = o.get("tech", "2G")
 		o.merge(comp_offer_template(competitor(o["op"]), o["segment_hint"], yf), true)
+		if not entered or not op_active(o["op"]):
+			continue
+		var cname: String = competitor(o["op"])["name"]
+		if String(o["tech"]) != old_t and Defs.gen_index(o["tech"]) > Defs.gen_index(old_t):
+			notes[cname + "t"] = "%s lancia le prime offerte %s: \"%s\" a %s/mese." % [cname, Defs.TECHS[o["tech"]]["name"], o["name"], Defs.fmt_money(o["price"], 2)]
+		elif float(o["price"]) < old_p * 0.93:
+			notes[cname + "p"] = "%s taglia i prezzi: \"%s\" passa da %s a %s/mese." % [cname, o["name"], Defs.fmt_money(old_p, 2), Defs.fmt_money(o["price"], 2)]
+		elif float(o["price"]) > old_p * 1.07:
+			notes[cname + "r"] = "%s rincara: \"%s\" ora costa %s/mese." % [cname, o["name"], Defs.fmt_money(o["price"], 2)]
+	for k in notes:
+		Game.add_log("%s: %s" % [name, notes[k]], "comp")
 
 
 func _seed_subscribers(year: int) -> void:
@@ -327,7 +362,7 @@ func to_dict() -> Dictionary:
 		comps.append(cc)
 	return {"cid": cid, "competitors": comps, "holdings": holdings, "bands_released": bands_released, "auctions": auctions,
 		"offers": offers, "awareness": awareness, "marketing_budget": marketing_budget, "entered": entered,
-		"entered_year": entered_year, "last_pl": last_pl, "history": history}
+		"entered_year": entered_year, "last_pl": last_pl, "history": history, "mods": mods, "events_done": events_done}
 
 
 func from_dict(country: Dictionary, d: Dictionary, p_seed: int) -> void:
@@ -350,6 +385,10 @@ func from_dict(country: Dictionary, d: Dictionary, p_seed: int) -> void:
 	for o in offers:
 		o["id"] = int(o["id"])
 	awareness = d["awareness"]
+	mods = d.get("mods", [])
+	for m in mods:
+		m["until"] = int(m["until"])
+	events_done = d.get("events_done", {})
 	marketing_budget = d["marketing_budget"]
 	entered = d["entered"]
 	entered_year = int(d["entered_year"])

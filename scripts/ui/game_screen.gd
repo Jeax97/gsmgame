@@ -52,6 +52,8 @@ func _ready() -> void:
 	Game.day_passed.connect(_on_day)
 	Game.log_added.connect(_on_log)
 	Game.speed_changed.connect(func(_s): _update_speed())
+	Game.event_popup.connect(_on_event_popup)
+	Game.achievement_unlocked.connect(_on_achievement)
 	show_tab("map")
 	_refresh_top()
 	_update_speed()
@@ -59,6 +61,75 @@ func _ready() -> void:
 		_on_log(Game.logs[0])
 	if Settings.get_value("tutorial") and Game.sites.is_empty() and Game.month_index() == Game.start_year * 12:
 		start_tutorial()
+
+
+var _toasts := 0
+
+
+func _on_achievement(id: String) -> void:
+	var a := Achievements.info(id)
+	var p := UI.panel(Color(0.07, 0.10, 0.12, 0.97), 14, Color("#ffd166"))
+	p.custom_minimum_size = Vector2(340, 0)
+	var v := UI.vbox(2)
+	p.add_child(v)
+	v.add_child(UI.label("🏆  TRAGUARDO SBLOCCATO", 11, Color("#ffd166"), UI.font_semibold))
+	v.add_child(UI.label(a.get("name", id), 17, UI.TEXT, UI.font_semibold))
+	var d := UI.label(a.get("desc", ""), 12, UI.DIM)
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(d)
+	add_child(p)
+	p.position = Vector2(size.x - 360, 72 + _toasts * 96)
+	_toasts += 1
+	Game.play_sfx("goal")
+	var tw := create_tween()
+	tw.tween_interval(4.5)
+	tw.tween_property(p, "modulate:a", 0.0, 0.6)
+	tw.tween_callback(func():
+		p.queue_free()
+		_toasts = maxi(_toasts - 1, 0))
+
+
+var _popup: Control
+var _resume_speed := 0
+
+
+func _on_event_popup(country: String, title: String, text: String, effects: String) -> void:
+	if _popup != null and is_instance_valid(_popup):
+		_popup.queue_free()
+	else:
+		_resume_speed = Game.speed
+	Game.set_speed(0)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.45)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(dim)
+	_popup = dim
+	var cc := CenterContainer.new()
+	cc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.add_child(cc)
+	var p := UI.panel(UI.PANEL, 26, UI.AMBER)
+	p.custom_minimum_size = Vector2(560, 0)
+	cc.add_child(p)
+	var v := UI.vbox(10)
+	p.add_child(v)
+	v.add_child(UI.label("NOTIZIA DAL SETTORE · %s · %s" % [country.to_upper(), Game.date_string()], 11, UI.AMBER, UI.font_semibold))
+	v.add_child(UI.title(title, 26))
+	var l := UI.label(text, 15, UI.TEXT)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(508, 0)
+	v.add_child(l)
+	if effects != "":
+		var e := UI.label("Effetti: " + effects, 13, UI.ACCENT)
+		e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		e.custom_minimum_size = Vector2(508, 0)
+		v.add_child(e)
+	var r := UI.hbox(8)
+	r.add_child(UI.spacer())
+	r.add_child(UI.accent_button("Continua", func():
+		dim.queue_free()
+		_popup = null
+		Game.set_speed(_resume_speed)))
+	v.add_child(r)
 
 
 func start_tutorial() -> void:
@@ -260,6 +331,7 @@ func _on_log(e: Dictionary) -> void:
 		"ok": col = UI.GREEN
 		"spectrum", "tech": col = UI.VIOLET
 		"hint": col = UI.ACCENT
+		"comp": col = Color("#ff8fab")
 	_ticker.text = "%s   %s" % [e["date"], e["text"]]
 	_ticker.add_theme_color_override("font_color", col)
 

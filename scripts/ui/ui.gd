@@ -187,6 +187,7 @@ static func button(text: String, cb: Callable = Callable(), tip := "") -> Button
 	var b := Button.new()
 	b.text = text
 	b.tooltip_text = tip
+	b.pressed.connect(func(): Game.play_sfx("click"))
 	if cb.is_valid():
 		b.pressed.connect(cb)
 	return b

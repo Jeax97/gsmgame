@@ -79,7 +79,7 @@ func refresh() -> void:
 	_v.add_child(fp)
 	var fv := UI.vbox(10)
 	fp.add_child(fv)
-	fv.add_child(UI.caption("Finanziamenti (tasso %.1f%% annuo)" % (Game.interest_rate * 100.0)))
+	fv.add_child(UI.caption("Finanziamenti (tasso %.1f%% annuo)" % ((Game.interest_rate + Game.home_mod_rate() / 100.0) * 100.0)))
 	var fh := UI.hbox(8)
 	fv.add_child(fh)
 	var unit := maxf(snappedf(Game.credit_limit() * 0.1, 1e6), 1e6)
@@ -90,6 +90,18 @@ func refresh() -> void:
 		Game.repay(unit)
 		refresh()))
 	fh.add_child(UI.label("Disponibile: %s" % Defs.fmt_money(maxf(Game.credit_limit() - Game.debt, 0.0)), 13, UI.DIM))
+	fv.add_child(UI.hsep())
+	fv.add_child(UI.caption("Azionisti — valore d'impresa stimato %s · dividendi distribuiti %s" % [Defs.fmt_money(Game.company_value()), Defs.fmt_money(Game.dividends_paid)]))
+	var dh := UI.hbox(8)
+	fv.add_child(dh)
+	for frac in [0.1, 0.25, 0.5]:
+		var amt := snappedf(Game.cash * frac, 1e5)
+		var db := UI.button("Dividendo %s" % Defs.fmt_money(amt), func():
+			Game.pay_dividend(amt)
+			refresh(), "Distribuisce il %d%% della cassa agli azionisti" % int(frac * 100))
+		db.disabled = amt < 1e5 or Game.debt > 0.0
+		dh.add_child(db)
+	dh.add_child(UI.label("I dividendi contano nel punteggio finale e aumentano la fiducia del CdA. Non consentiti con debito aperto.", 12, UI.FAINT))
 	var mk: CountryMarket = Game.market(screen.cid)
 	if mk != null and mk.entered:
 		fv.add_child(UI.hsep())

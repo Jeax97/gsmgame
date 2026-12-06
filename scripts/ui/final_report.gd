@@ -48,7 +48,7 @@ func _ready() -> void:
 	top.add_child(vv)
 	vv.add_child(UI.caption("Valore d'impresa"))
 	vv.add_child(UI.mono(Defs.fmt_money(rep.get("value", 0.0)), 40, UI.TEXT))
-	vv.add_child(UI.label("%.1f volte il capitale iniziale%s" % [rep.get("multiple", 0.0), "" if ok else " (dimezzato per la fine anticipata)"], 13, UI.DIM))
+	vv.add_child(UI.label("Rendimento per l'azionista: %.1f volte il capitale iniziale (valore + %s di dividendi), %s annuo%s" % [rep.get("multiple", 0.0), Defs.fmt_money(rep.get("dividends", 0.0)), Defs.fmt_pct(rep.get("cagr", 0.0)), "" if ok else ", dimezzato per la fine anticipata"], 13, UI.DIM))
 	vv.add_child(UI.gap(6))
 	vv.add_child(UI.label("%s · sede in %s · dal %d al %s · difficoltà %s" % [rep.get("company", ""), rep.get("country", ""), int(rep.get("start_year", 0)), rep.get("end", ""), rep.get("difficulty", "")], 13, UI.FAINT))
 	var g := GridContainer.new()

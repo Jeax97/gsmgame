@@ -38,7 +38,7 @@ static func utility(mk, offer: Dictionary, seg_id: String, year_f: float) -> flo
 	var q: float = mk.op_quality(op)
 	var aw: float = mk.op_awareness(op)
 	# sensibilità al prezzo relativa al potere d'acquisto locale
-	var u := -float(seg["price_w"]) * float(offer["price"]) / maxf(mk.price_level, 0.03) + dv + vv
+	var u: float = -float(seg["price_w"]) * mk.mod("price_sens") * float(offer["price"]) / maxf(mk.price_level, 0.03) + dv + vv
 	# la copertura conta qui solo per la mobilità (fuori casa): la raggiungibilità
 	# del cliente è già nel fattore di disponibilità di step_month.
 	u += COV_UTIL_W * float(seg["cov_w"]) * cov + float(seg["q_w"]) * q + float(seg["brand_w"]) * aw
@@ -54,6 +54,8 @@ static func step_month(mk) -> Dictionary:
 	var total_pop: float = mk.total_pop
 	var gross := {}
 	var churned := {}
+	var churn_mult: float = mk.mod("churn")
+	var adopt_mult: float = clampf(mk.mod("adopt"), 0.2, 3.0)
 	var active: Array = []
 	for o in mk.offers:
 		if o["active"] and mk.op_active(o["op"]):
@@ -84,7 +86,7 @@ static func step_month(mk) -> Dictionary:
 			var subs: float = o["subs"].get(seg_id, 0.0)
 			if subs <= 0.0:
 				continue
-			var c: float = BASE_CHURN[o["contract"]]
+			var c: float = BASE_CHURN[o["contract"]] * churn_mult
 			if not o["active"] or not mk.op_active(o["op"]):
 				c = 0.08  # offerte ritirate: migrazione forzata
 			else:
@@ -100,7 +102,7 @@ static func step_month(mk) -> Dictionary:
 		# nuovi clienti dal mercato non ancora servito
 		var gap_m := M - S
 		if gap_m > 0.0:
-			pool += gap_m * ADOPTION_RATE
+			pool += gap_m * ADOPTION_RATE * adopt_mult
 		elif gap_m < 0.0:
 			# mercato in contrazione: rimozione proporzionale
 			var f := clampf(M / maxf(S, 1.0), 0.0, 1.0)

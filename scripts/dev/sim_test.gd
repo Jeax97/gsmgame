@@ -3,6 +3,7 @@ extends Node
 
 func _ready() -> void:
 	Game.ensure_geo()
+	Game.headless_test = true
 	var it: int = Game.geo.country_by_iso["IT"]["id"]
 	Game.new_game({"name": "Test Mobile", "seed": 7, "year": 1995, "cid": it})
 	var mk: CountryMarket = Game.market(it)

@@ -68,6 +68,9 @@ func _ready() -> void:
 	var b4 := UI.button("Albo d'oro", func(): _toggle_side("records"))
 	b4.custom_minimum_size = Vector2(300, 42)
 	col.add_child(b4)
+	var b6 := UI.button("Traguardi  (%d/%d)" % [Achievements.count(), Achievements.LIST.size()], func(): _toggle_side("achievements"))
+	b6.custom_minimum_size = Vector2(300, 42)
+	col.add_child(b6)
 	var b5 := UI.button("Impostazioni", func(): _toggle_side("settings"))
 	b5.custom_minimum_size = Vector2(300, 42)
 	col.add_child(b5)
@@ -75,7 +78,7 @@ func _ready() -> void:
 	b3.custom_minimum_size = Vector2(300, 42)
 	col.add_child(b3)
 	_side = UI.panel(Color(0.05, 0.07, 0.10, 0.94), 22)
-	_side.position = Vector2(620, 170)
+	_side.position = Vector2(620, 110)
 	_side.custom_minimum_size = Vector2(620, 0)
 	_side.visible = false
 	add_child(_side)
@@ -113,6 +116,8 @@ func _toggle_side(mode: String) -> void:
 			_fill_records()
 		"settings":
 			_fill_settings()
+		"achievements":
+			_fill_achievements()
 
 
 func _fill_load() -> void:
@@ -146,13 +151,33 @@ func _fill_records() -> void:
 	if recs.is_empty():
 		_side_v.add_child(UI.label("Nessuna partita conclusa. Completa un mandato per entrare nell'albo.", 13, UI.FAINT))
 		return
-	var w := [40, 210, 120, 120, 90]
-	_side_v.add_child(UI.table_row(["", "Società", "Paese", "Valore", "Multiplo"], w, true))
+	var w := [40, 200, 110, 120, 100]
+	_side_v.add_child(UI.table_row(["", "Società", "Paese", "Valore", "Rendimento"], w, true))
 	for i in recs.size():
 		var r: Dictionary = recs[i]
 		_side_v.add_child(UI.table_row([String(r.get("grade", "")), "%s (%d–%s)" % [r.get("company", ""), int(r.get("start_year", 0)), String(r.get("end", "")).right(4)],
-			String(r.get("country", "")), Defs.fmt_money(float(r.get("value", 0))), "%.1f×" % float(r.get("multiple", 0))], w, false,
+			String(r.get("country", "")), Defs.fmt_money(float(r.get("value", 0))), "%s/anno" % Defs.fmt_pct(float(r.get("cagr", 0)), 0)], w, false,
 			[UI.ACCENT, UI.TEXT, UI.DIM, UI.TEXT, UI.GREEN if float(r.get("multiple", 0)) >= 1.0 else UI.RED]))
+
+
+func _fill_achievements() -> void:
+	_side_v.add_child(UI.title("Traguardi  %d/%d" % [Achievements.count(), Achievements.LIST.size()], 22))
+	var g := GridContainer.new()
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 10)
+	g.add_theme_constant_override("v_separation", 8)
+	_side_v.add_child(g)
+	for a in Achievements.LIST:
+		var on := Achievements.is_unlocked(a["id"])
+		var p := UI.panel(UI.PANEL2 if on else Color(0.06, 0.08, 0.10, 0.9), 8, Color("#ffd166") if on else UI.BORDER)
+		p.custom_minimum_size = Vector2(282, 0)
+		var v := UI.vbox(0)
+		p.add_child(v)
+		v.add_child(UI.label(("🏆 " if on else "🔒 ") + a["name"], 13, UI.TEXT if on else UI.FAINT, UI.font_semibold))
+		var d := UI.label(a["desc"], 11, UI.DIM if on else UI.FAINT)
+		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(d)
+		g.add_child(p)
 
 
 func _fill_settings() -> void:

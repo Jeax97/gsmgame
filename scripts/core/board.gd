@@ -69,16 +69,21 @@ func new_year_goals() -> void:
 	if years_in == 0 or cov < 0.6:
 		var t := clampf(cov + (0.10 if years_in == 0 else 0.07), 0.08, 0.95)
 		cands.append({"kind": "coverage", "label": "Copri il %s della popolazione di %s" % [Defs.fmt_pct(t, 0), Game.market(cid).name], "target": t})
-	var st := pop * 0.0008 if years_in == 0 else maxf(subs * 1.35, pop * 0.0015 * years_in)
+	# crescita richiesta: segue la crescita attesa del mercato (penetrazione) più un premio
+	var mk0: CountryMarket = Game.market(cid)
+	var pen_now: float = mk0.sim_penetration(Game.year_f())
+	var pen_next: float = mk0.sim_penetration(Game.year_f() + 1.0)
+	var mgrowth := clampf(pen_next / maxf(pen_now, 0.01) - 1.0, 0.0, 0.6)
+	var st := pop * 0.0008 if years_in == 0 else maxf(subs * (1.04 + mgrowth * 0.9), pop * 0.0008 * minf(years_in, 4))
 	cands.append({"kind": "subs", "label": "Raggiungi %s clienti" % Defs.fmt_int(snappedf(st, 1000.0)), "target": snappedf(st, 1000.0)})
 	if years_in >= 1:
 		if eb < 0.0:
 			cands.append({"kind": "ebitda", "label": "Porta l'EBITDA mensile in positivo", "target": 0.0})
 		else:
-			var et := maxf(eb * 1.3, 1e5)
+			var et := maxf(eb * (1.25 if years_in < 6 else 1.08), 1e5)
 			cands.append({"kind": "ebitda", "label": "EBITDA mensile di almeno %s" % Defs.fmt_money(et), "target": et})
 	if years_in >= 2 and share > 0.0:
-		var sh := share + 0.015 + share * 0.15
+		var sh := share + maxf(0.004, share * 0.07)
 		cands.append({"kind": "share", "label": "Quota di mercato in %s del %s" % [Game.market(cid).name, Defs.fmt_pct(sh, 1)], "target": sh})
 	if years_in >= 1 and q < 0.76 and subs > 0.0:
 		var qt := clampf(snappedf(q + 0.08, 0.01), 0.6, 0.8)
@@ -112,6 +117,15 @@ func monthly() -> String:
 	# deriva: perdite prolungate erodono la fiducia
 	if Game.year - Game.start_year >= 3 and float(Game.last_pl.get("ebitda", 0.0)) < 0.0:
 		confidence -= 0.8 * Game.diff("board")
+	# andamento: utile operativo in crescita rispetto a un anno prima rassicura gli azionisti
+	var h: Array = Game.history
+	if h.size() > 13:
+		var e_now := float(h[h.size() - 1].get("ebitda", 0.0))
+		var e_old := float(h[h.size() - 13].get("ebitda", 0.0))
+		if e_now > 0.0 and e_now > e_old * 1.03:
+			confidence += 0.6
+		elif e_now < e_old * 0.9:
+			confidence -= 0.3 * Game.diff("board")
 	confidence = clampf(confidence, 0.0, 100.0)
 	if confidence < 25.0 and not warned_low:
 		warned_low = true
@@ -135,8 +149,12 @@ func _close(g: Dictionary, met: bool) -> void:
 		Game.add_log("Obiettivo raggiunto: %s. Fiducia del CdA +%d." % [g["label"], int(MET_BONUS)], "ok")
 	else:
 		# credito parziale se ci si è andati vicino
-		var near := progress_final(g) >= 0.75
+		var near := progress_final(g) >= 0.6
 		var pen := MISS_PENALTY * (0.5 if near else 1.0) * Game.diff("board")
+		# un'azienda molto redditizia viene perdonata di più
+		var rev := float(Game.last_pl.get("revenue", 0.0))
+		if rev > 0.0 and float(Game.last_pl.get("ebitda", 0.0)) / rev > 0.25:
+			pen *= 0.6
 		g["near"] = near
 		confidence -= pen
 		Game.add_log("Obiettivo mancato%s: %s (%s). Fiducia del CdA −%d." % [" di poco" if g["near"] else "", g["label"], fmt_metric(g["kind"], g["final"]), int(pen)], "warn" if g["near"] else "danger")

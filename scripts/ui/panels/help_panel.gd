@@ -6,7 +6,8 @@ var _v: VBoxContainer
 
 const SECTIONS := [
 	["Come si vince", [
-		"La partita dura il numero di anni scelto all'inizio (oppure senza fine). Alla scadenza ricevi una valutazione basata sul valore d'impresa: EBITDA annuo moltiplicato per 7–10 volte (di più se hai una quota di mercato rilevante), più la cassa, meno il debito.",
+		"La partita dura il numero di anni scelto all'inizio (oppure senza fine). Alla scadenza ricevi una valutazione basata sul rendimento annuo composto per l'azionista: valore d'impresa finale (EBITDA annuo × 7–10, più cassa, meno debito) più i dividendi distribuiti, rispetto al capitale iniziale.",
+		"Voti: S oltre il 30% annuo, A oltre il 22%, B oltre il 15%, C oltre l'8%, D oltre il 2%. I dividendi (scheda Finanze) aumentano anche la fiducia del CdA.",
 		"Perdi se il consiglio di amministrazione ti sfiducia (fiducia a zero) o se la società resta insolvente per 4 mesi.",
 	]],
 	["Spettro radio", [
