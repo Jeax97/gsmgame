@@ -1,0 +1,677 @@
+# Traduzioni inglesi: chiave italiana (come nel sorgente) <TAB> testo inglese
+Prima antenna	First antenna
+Metti in esercizio il primo sito radio.	Put your first radio site on air.
+In attivo	In the black
+Chiudi un mese con EBITDA positivo.	Close a month with positive EBITDA.
+Centomila	One hundred thousand
+Raggiungi 100.000 clienti.	Reach 100,000 subscribers.
+Il primo milione	The first million
+Raggiungi 1 milione di clienti.	Reach 1 million subscribers.
+Operatore nazionale	National operator
+Raggiungi 10 milioni di clienti.	Reach 10 million subscribers.
+Gigante delle telecomunicazioni	Telecom giant
+Raggiungi 50 milioni di clienti.	Reach 50 million subscribers.
+Mezzo paese	Half the country
+Copri il 50% della popolazione del paese di origine.	Cover 50% of your home country's population.
+Ovunque	Everywhere
+Copri il 95% della popolazione del paese di origine.	Cover 95% of your home country's population.
+Una rete vera	A real network
+Gestisci 500 siti radio.	Operate 500 radio sites.
+Foresta di tralicci	Forest of towers
+Gestisci 2.000 siti radio.	Operate 2,000 radio sites.
+Banda larga mobile	Mobile broadband
+Accendi la tua prima cella UMTS.	Switch on your first UMTS cell.
+Tutto IP	All-IP
+Accendi la tua prima cella LTE.	Switch on your first LTE cell.
+Nuova radio	New radio
+Accendi la tua prima cella 5G NR.	Switch on your first 5G NR cell.
+Numero uno	Number one
+Diventa il primo operatore del tuo paese per clienti.	Become the largest operator in your country by subscribers.
+Multinazionale	Multinational
+Opera in 3 paesi.	Operate in 3 countries.
+Impero globale	Global empire
+Opera in 10 paesi.	Operate in 10 countries.
+Rete eccellente	Excellent network
+Porta la qualità del servizio sopra il 90%.	Raise service quality above 90%.
+Il CdA ti adora	The board loves you
+Raggiungi fiducia 100/100.	Reach 100/100 board confidence.
+Mandato compiuto	Mandate fulfilled
+Completa una partita fino alla scadenza del mandato.	Play a game through to the end of your mandate.
+Manager dell'anno	Manager of the year
+Ottieni una valutazione finale A o superiore.	Get a final grade of A or better.
+Leggenda	Legend
+Ottieni la valutazione finale S.	Get the final grade S.
+Sangue freddo	Nerves of steel
+Completa un mandato a difficoltà Difficile.	Complete a mandate on Hard difficulty.
+Traguardo sbloccato: %s — %s	Achievement unlocked: %s — %s
+Copri il %s della popolazione di %s	Cover %s of the population of %s
+Raggiungi %s clienti	Reach %s subscribers
+Porta l'EBITDA mensile in positivo	Turn monthly EBITDA positive
+EBITDA mensile di almeno %s	Monthly EBITDA of at least %s
+Quota di mercato in %s del %s	Market share in %s of %s
+Qualità del servizio almeno %s	Service quality of at least %s
+Opera in %d paesi	Operate in %d countries
+Il CdA ha fissato gli obiettivi per il %d: %s.	The board has set its goals for %d: %s.
+Il CdA è molto insoddisfatto (fiducia %d/100). Raggiungi gli obiettivi o verrai sostituito.	The board is very unhappy (confidence %d/100). Meet the goals or you will be replaced.
+Il consiglio di amministrazione ti ha sfiduciato: obiettivi mancati e risultati insufficienti.	The board of directors has dismissed you: missed goals and poor results.
+Obiettivo raggiunto: %s. Fiducia del CdA +%d.	Goal achieved: %s. Board confidence +%d.
+Obiettivo mancato%s: %s (%s). Fiducia del CdA −%d.	Goal missed%s: %s (%s). Board confidence −%d.
+ di poco	 narrowly
+Entusiasta	Enthusiastic
+Soddisfatto	Satisfied
+Prudente	Cautious
+Insoddisfatto	Unhappy
+Ostile	Hostile
+ Comunicazioni	 Communications
+Casa	Home
+Insieme	Together
+%s lancia le prime offerte %s: \"%s\" a %s/mese.	%s launches its first %s plans: \"%s\" at %s/month.
+%s taglia i prezzi: \"%s\" passa da %s a %s/mese.	%s cuts prices: \"%s\" goes from %s to %s/month.
+%s rincara: \"%s\" ora costa %s/mese.	%s raises prices: \"%s\" now costs %s/month.
+Traliccio macro	Macro tower
+Sito su tetto	Rooftop site
+Ponte radio	Microwave link
+Fibra ottica	Optical fibre
+Acqua	Water
+Bosco	Forest
+Rurale	Rural
+Suburbano	Suburban
+Urbano	Urban
+Urbano denso	Dense urban
+Giovani	Youth
+Famiglie	Families
+Gen	Jan
+Mag	May
+Giu	Jun
+Lug	Jul
+Ago	Aug
+Set	Sep
+Ott	Oct
+Dic	Dec
+Facile	Easy
+Più capitale, concorrenti meno aggressivi, CdA paziente.	More capital, less aggressive rivals, a patient board.
+Normale	Normal
+Esperienza bilanciata.	Balanced experience.
+Difficile	Hard
+Capitale ridotto, guerra dei prezzi, CdA esigente.	Less capital, price wars, a demanding board.
+Nuovo Operatore	New Operator
+Obiettivo raggiunto	Goal achieved
+Fondata %s con sede in %s. Capitale iniziale %s.	%s founded, headquartered in %s. Starting capital %s.
+Primo passo: acquista spettro (scheda Spettro), poi costruisci siti nelle città principali.	First step: buy spectrum (Spectrum tab), then build sites in the main cities.
+Licenza di operatore in %s	Operator licence in %s
+Ottenuta la licenza di operatore mobile in %s (%s).	Mobile operator licence obtained in %s (%s).
+Prima	First
+Serve prima la licenza di operatore in %s.	You need an operator licence in %s first.
+Spettro %s in %s	%s spectrum in %s
+%s: acquisiti %d blocchi %s (%.0f MHz) per %s.	%s: acquired %d blocks of %s (%.0f MHz) for %s.
+Offerta	Plan
+Rimodulazione tariffaria '%s': i clienti possono recedere senza penali.	Price change on '%s': customers may leave without penalty.
+Impossibile costruire in mare o fuori dai confini nazionali	Cannot build at sea or outside national borders
+Nessuna licenza di operatore in %s	No operator licence in %s
+Cella già occupata da un sito	Cell already occupied by a site
+Serve un'area edificata	Requires a built-up area
+Le small cell richiedono area urbana	Small cells require an urban area
+Costruzione sito %s	Construction of site %s
+Avviato iter autorizzativo sito %s (%s, %s): attivazione stimata in %d giorni.	Permitting started for site %s (%s, %s): estimated on air in %d days.
+Sito %s: numero massimo di apparati raggiunto.	Site %s: maximum number of radios reached.
+Apparato %s su %s	%s radio on %s
+Ordinato apparato %s per il sito %s (installazione 14 giorni).	Ordered %s radio for site %s (14 days to install).
+Fibra per %s	Fibre for %s
+Sito %s collegato in fibra ottica.	Site %s connected by optical fibre.
+Sito %s: %s al massimo consentito dallo spettro (%d per settore).	Site %s: %s at the maximum your spectrum allows (%d per sector).
+Capacità %s su %s	%s capacity on %s
+Sito %s: %s portato a %d %s per settore.	Site %s: %s raised to %d %s per sector.
+Sectorizzazione %s	Sector split %s
+Sito %s: antenne sostituite, ora %d settori (+85%% capacità circa).	Site %s: antennas replaced, now %d sectors (about +85%% capacity).
+Potenziamento capacità: %d unità radio aggiunte su %d apparati.	Capacity upgrade: %d radio units added on %d radios.
+Sito %s dismesso.	Site %s decommissioned.
+Utilizzata linea di credito per %s: %s.	Credit line used for %s: %s.
+Fondi insufficienti per: %s (%s).	Insufficient funds for: %s (%s).
+Finanziamento bancario ottenuto: %s.	Bank loan obtained: %s.
+Rimborsati %s di debito.	Repaid %s of debt.
+Sito %s on air (%s).	Site %s on air (%s).
+Sito %s ripristinato.	Site %s restored.
+Apparato %s attivo su %s.	%s radio active on %s.
+%s: autorizzato il refarming, %s utilizzabile su spettro %s.	%s: refarming authorised, %s can now use %s spectrum.
+%s — ASTA: messi a gara %d blocchi in banda %s. Chiusura tra 4 mesi.	%s — AUCTION: %d blocks of %s up for bids. Closes in 4 months.
+%s: tecnologia %s (%s) autorizzata.	%s: %s (%s) technology authorised.
+%s: asta %s chiusa. Blocchi residui: %d.	%s: %s auction closed. Blocks remaining: %d.
+Hai completato il mandato: %d anni alla guida di %s.	You completed your mandate: %d years at the helm of %s.
+Leggenda delle telecomunicazioni	Telecom legend
+Eccellente	Excellent
+Ottimo	Very good
+Buono	Good
+Sufficiente	Fair
+Insufficiente	Poor
+Distribuito un dividendo di %s agli azionisti. Fiducia del CdA +%d.	Paid a dividend of %s to shareholders. Board confidence +%d.
+Cassa negativa coperta con la linea di credito (%s).	Negative cash covered by the credit line (%s).
+ATTENZIONE: insolvenza! Mesi di tolleranza rimasti: %d.	WARNING: insolvency! Months of grace left: %d.
+Fallimento: la società non è più in grado di onorare i debiti.	Bankruptcy: the company can no longer pay its debts.
+Fulmine su %s: apparati danneggiati, fuori servizio %d giorni.	Lightning strike on %s: equipment damaged, off air for %d days.
+Furto di cavi in rame al sito %s: fuori servizio %d giorni.	Copper cable theft at site %s: off air for %d days.
+Guasto all'alimentazione del sito %s: fuori servizio %d giorni.	Power failure at site %s: off air for %d days.
+Vandalismo al sito %s: fuori servizio %d giorni.	Vandalism at site %s: off air for %d days.
+%s: %d siti saturi all'ora di punta, es. %s. Le chiamate cadono e i clienti se ne vanno: aggiungi TRX/portanti (Rete → Potenzia capacità), poi usa sectorizzazione e densificazione nella pianificazione automatica, oppure compra altro spettro.	%s: %d sites saturated at busy hour, e.g. %s. Calls drop and customers leave: add TRX/carriers (Network → Upgrade capacity), then use sectorisation and densification in automatic planning, or buy more spectrum.
+%s: per il segmento %s le tue offerte sono poco attraenti. La migliore rivale è \"%s\" di %s a %s/mese.	%s: your plans are unattractive to the %s segment. The best rival is \"%s\" by %s at %s/month.
+Liquidità in esaurimento: con le perdite attuali restano circa %d mesi di autonomia (credito incluso).	Cash running out: at current losses you have about %d months left (credit included).
+Partita salvata nello slot %s.	Game saved in slot %s.
+Partita salvata	Saved game
+Partita caricata.	Game loaded.
+Boom delle ricaricabili	Prepaid boom
+Le schede prepagate conquistano il mercato di massa: niente contratto, niente canone. L'adozione accelera.	Prepaid SIM cards win the mass market: no contract, no monthly fee. Adoption accelerates.
+Esplode la moda degli SMS	The SMS craze
+I giovani scoprono i messaggi di testo: il traffico SMS cresce del 300% in un anno.	Young people discover text messaging: SMS traffic grows 300% in a year.
+Portabilità del numero	Number portability
+L'autorità introduce la portabilità del numero mobile: cambiare operatore ora è facile e il churn aumenta per tutti.	The regulator introduces mobile number portability: switching operator is now easy and churn rises for everyone.
+Scoppia la bolla delle dot-com	The dot-com bubble bursts
+I mercati finanziari crollano: le banche rincarano il credito alle telecomunicazioni dopo le aste miliardarie del 3G.	Financial markets crash: banks charge telecoms more for credit after the multi-billion 3G auctions.
+Taglio delle tariffe di terminazione	Termination rate cuts
+Il regolatore impone un glide path sulle tariffe di terminazione mobile: i ricavi da interconnessione scenderanno anno dopo anno.	The regulator imposes a glide path on mobile termination rates: interconnection revenue will fall year after year.
+Arriva lo smartphone touch	The touchscreen smartphone arrives
+Un nuovo telefono con schermo multitouch e app store cambia tutto: la domanda di dati mobili esplode.	A new phone with a multitouch screen and an app store changes everything: mobile data demand explodes.
+Crisi finanziaria globale	Global financial crisis
+Il fallimento di una grande banca d'affari scatena la recessione: i clienti diventano molto più attenti al prezzo e il credito costa di più.	The collapse of a major investment bank triggers a recession: customers become far more price-sensitive and credit gets more expensive.
+Nuove norme sui campi elettromagnetici	New rules on electromagnetic fields
+Comitati locali e nuove regole sulle emissioni rallentano i permessi per le antenne.	Local committees and new emission rules slow down antenna permits.
+Guerra dei prezzi	Price war
+Le offerte low-cost con giga illimitati costringono tutti a rivedere i listini: i clienti confrontano i prezzi come mai prima.	Low-cost unlimited data plans force everyone to rethink prices: customers compare plans like never before.
+Pandemia globale	Global pandemic
+Confinamento e lavoro da casa: il traffico dati sale del 40%, i cantieri si fermano e i negozi chiudono.	Lockdowns and working from home: data traffic rises 40%, construction stops and shops close.
+Crisi energetica	Energy crisis
+Il prezzo dell'elettricità quadruplica: la bolletta della rete radio pesa sui conti.	Electricity prices quadruple: the radio network's power bill weighs on the accounts.
+Sciopero degli installatori	Installers' strike
+Le ditte di installazione incrociano le braccia: i cantieri dei siti rallentano.	Installation contractors down tools: site construction slows down.
+Ondata di maltempo	Severe weather
+Tempeste e alluvioni danneggiano diversi siti radio.	Storms and floods damage several radio sites.
+Nuovo telefono di successo	A hit new phone
+Un modello economico conquista i negozi: più persone acquistano il primo cellulare.	A cheap handset takes over the shops: more people buy their first mobile phone.
+Inchiesta sulle tariffe	Pricing investigation
+Un'inchiesta giornalistica sui costi nascosti delle tariffe rende i clienti diffidenti.	A press investigation into hidden charges makes customers wary.
+abbandoni	churn
+nuovi clienti	new customers
+sensibilità al prezzo	price sensitivity
+traffico dati	data traffic
+costo energia	energy cost
+tempi dei permessi	permit times
+tasso d'interesse	interest rate
+ricavi per cliente	revenue per customer
+%s +%.1f punti	%s +%.1f points
+ per %d mesi	 for %d months
+Dati mondo non trovati	World data not found
+Acque internazionali	International waters
+Dati insufficienti	Insufficient data
+FINE DEL MANDATO	END OF MANDATE
+PARTITA TERMINATA	GAME OVER
+Valutazione	Grade
+Valore d'impresa	Enterprise value
+Rendimento per l'azionista: %.1f volte il capitale iniziale (valore + %s di dividendi), %s annuo%s	Shareholder return: %.1f times the starting capital (value + %s in dividends), %s per year%s
+, dimezzato per la fine anticipata	, halved for ending early
+%s · sede in %s · dal %d al %s · difficoltà %s	%s · headquartered in %s · from %d to %s · %s difficulty
+Clienti	Subscribers
+quota nel mercato nazionale %s	home market share %s
+Copertura nazionale	National coverage
+qualità del servizio %s	service quality %s
+Rete	Network
+%s siti	%s sites
+in %d paesi	in %d countries
+Consiglio di amministrazione	Board of directors
+obiettivi raggiunti %d su %d	goals met %d of %d
+Torna al menu	Back to menu
+Mappa	Map
+Spettro	Spectrum
+Offerte	Plans
+Mercato	Market
+Finanze	Finance
+Espansione	Expansion
+Obiettivi	Goals
+Notizie	News
+Guida	Guide
+Vuoi salvare la partita prima di uscire?	Do you want to save before quitting?
+Salva ed esci	Save and quit
+Annulla	Cancel
+Esci senza salvare	Quit without saving
+🏆  TRAGUARDO SBLOCCATO	🏆  ACHIEVEMENT UNLOCKED
+NOTIZIA DAL SETTORE · %s · %s	INDUSTRY NEWS · %s · %s
+Effetti: 	Effects: 
+Continua	Continue
+Pausa (Spazio)	Pause (Space)
+Velocità 1 (1)	Speed 1 (1)
+Velocità 2 (2)	Speed 2 (2)
+Velocità 3 (3)	Speed 3 (3)
+Cassa	Cash
+Debito	Debt
+Abbonati	Subscribers
+Ricavi/mese	Revenue/month
+EBITDA/mese	EBITDA/month
+Fiducia CdA	Board confidence
+Salva ▾	Save ▾
+Salva la partita (F5: salvataggio rapido nello slot 1)	Save the game (F5: quick save to slot 1)
+Salva nello slot %s	Save to slot %s
+Slot %d — %s	Slot %d — %s
+NOTIZIE	NEWS
+  (esplorazione)	  (exploring)
+Mercato: %s%s	Market: %s%s
+Dati geografici non trovati.\nGenera i dati con tools/worldgen/build_world.py	Geographic data not found.\nGenerate it with tools/worldgen/build_world.py
+Caricamento dati geografici del pianeta…	Loading the planet's geographic data…
+SIMULATORE DI OPERATORE MOBILE	MOBILE OPERATOR SIMULATOR
+Costruisci una rete mobile su scala mondiale: spettro, siti radio,\npropagazione sul terreno reale, tariffe, concorrenza, bilanci.	Build a mobile network on a global scale: spectrum, radio sites,\npropagation over real terrain, pricing, competition, balance sheets.
+Continua  ·  %s, %s	Continue  ·  %s, %s
+Nuova partita	New game
+Carica partita	Load game
+Albo d'oro	Hall of fame
+Traguardi  (%d/%d)	Achievements  (%d/%d)
+Impostazioni	Settings
+Esci	Quit
+Dati: ETOPO 2022 (NOAA) · GHSL 2020 (JRC, CC-BY 4.0) · Natural Earth · GeoNames (CC-BY 4.0)	Data: ETOPO 2022 (NOAA) · GHSL 2020 (JRC, CC-BY 4.0) · Natural Earth · GeoNames (CC-BY 4.0)
+Salvataggio automatico	Autosave
+%s · %s clienti · cassa %s	%s · %s subscribers · cash %s
+Carica	Load
+Nessuna partita conclusa. Completa un mandato per entrare nell'albo.	No finished games yet. Complete a mandate to enter the hall of fame.
+Società	Company
+Paese	Country
+Valore	Value
+Rendimento	Return
+%s/anno	%s/year
+Traguardi  %d/%d	Achievements  %d/%d
+Schermo intero	Fullscreen
+Mostra il tutorial nelle nuove partite	Show the tutorial in new games
+Mai	Never
+Ogni 3 mesi	Every 3 months
+Ogni 6 mesi	Every 6 months
+Ogni anno	Every year
+Dimensione interfaccia	Interface size
+Volume effetti	Effects volume
+Lingua (richiede riavvio)	Language (restart required)
+1995 — Era GSM	1995 — GSM era
+Il mercato mobile nasce: reti 2G, voce e SMS.	The mobile market is born: 2G networks, voice and SMS.
+2005 — Era 3G	2005 — 3G era
+UMTS e i primi dati mobili.	UMTS and the first mobile data.
+2012 — Era 4G	2012 — 4G era
+Smartphone ovunque, l'LTE cambia tutto.	Smartphones everywhere, LTE changes everything.
+2020 — Era 5G	2020 — 5G era
+Mercati saturi, nuove frequenze, prezzi bassi.	Saturated markets, new frequencies, low prices.
+NUOVA PARTITA	NEW GAME
+Fonda il tuo operatore	Found your operator
+Nome della società	Company name
+Colore del marchio	Brand colour
+Anno di partenza	Starting year
+Difficoltà	Difficulty
+Durata del mandato	Mandate length
+15 anni	15 years
+25 anni	25 years
+35 anni	35 years
+Senza fine	Endless
+La partita termina con il rapporto finale	The game ends with the final report
+Gioca senza limite di tempo	Play with no time limit
+Indietro	Back
+Fonda la società  ▸	Found the company  ▸
+Clicca un paese sulla mappa o sceglilo dall'elenco	Click a country on the map or pick it from the list
+Paese della sede	Home country
+Cerca paese…	Search country…
+Popolazione (GHSL 2020)	Population (GHSL 2020)
+PIL pro capite	GDP per capita
+Livello prezzi mobile	Mobile price level
+%.0f%% del riferimento UE	%.0f%% of the EU benchmark
+Fascia di reddito	Income group
+Ritardo tecnologico	Technology lag
+%.1f anni	%.1f years
+Capitale iniziale	Starting capital
+Gli azionisti fissano obiettivi annuali: raggiungerli aumenta la fiducia, mancarli la riduce. A zero vieni sostituito.	Shareholders set yearly goals: meeting them raises confidence, missing them lowers it. At zero you are replaced.
+Fiducia nel management	Confidence in management
+Umore del CdA	Board mood
+Obiettivi raggiunti / mancati	Goals met / missed
+Obiettivi per il %d (scadenza 31 dicembre)	Goals for %d (deadline 31 December)
+Tutti gli obiettivi dell'anno sono stati raggiunti. Il CdA ne fisserà di nuovi a gennaio.	All of this year's goals have been met. The board will set new ones in January.
+Ogni obiettivo raggiunto: +%d fiducia.  Ogni obiettivo mancato: −%d.  Perdite operative dopo il terzo anno erodono la fiducia ogni mese.	Each goal met: +%d confidence.  Each goal missed: −%d.  Operating losses after year three erode confidence every month.
+Storico obiettivi	Goal history
+Obiettivo	Goal
+Anno	Year
+Risultato	Result
+Esito	Outcome
+Raggiunto	Met
+Mancato di poco	Narrowly missed
+Mancato	Missed
+Finanze — %s	Finance — %s
+Conto economico consolidato dell'ultimo mese, cassa e finanziamenti	Consolidated income statement for last month, cash and financing
+disponibilità liquide	cash on hand
+linea di credito: %s	credit line: %s
+Margine EBITDA	EBITDA margin
+Investimenti (mese)	Capex (month)
+siti, apparati, spettro	sites, radios, spectrum
+Conto economico — ultimo mese	Income statement — last month
+Ricavi da servizi	Service revenue
+Interconnessione in entrata	Incoming interconnection
+RICAVI TOTALI	TOTAL REVENUE
+Siti: affitti, energia, manutenzione	Sites: rent, power, maintenance
+Canoni spettro	Spectrum fees
+Interconnessione in uscita	Outgoing interconnection
+Assistenza clienti	Customer care
+Acquisizione clienti	Customer acquisition
+Commissioni rivenditori	Dealer commissions
+Personale	Staff
+IT e billing	IT and billing
+Canoni regolatori	Regulatory fees
+Sede centrale	Headquarters
+Ammortamenti	Depreciation
+Interessi passivi	Interest expense
+Imposte (IRES 24%)	Taxes (24%)
+UTILE NETTO	NET INCOME
+Ricavi ed EBITDA mensili	Monthly revenue and EBITDA
+Ricavi	Revenue
+Cassa e debito	Cash and debt
+Finanziamenti (tasso %.1f%% annuo)	Financing (%.1f%% annual rate)
+Chiedi %s	Borrow %s
+Rimborsa %s	Repay %s
+Disponibile: %s	Available: %s
+Azionisti — valore d'impresa stimato %s · dividendi distribuiti %s	Shareholders — estimated enterprise value %s · dividends paid %s
+Dividendo %s	Dividend %s
+Distribuisce il %d%% della cassa agli azionisti	Pays %d%% of cash to shareholders
+I dividendi contano nel punteggio finale e aumentano la fiducia del CdA. Non consentiti con debito aperto.	Dividends count towards the final score and raise board confidence. Not allowed while in debt.
+Budget marketing mensile — %s	Monthly marketing budget — %s
+Il marketing aumenta la notorietà del marchio (oggi %s), che pesa sulla scelta dei clienti.	Marketing raises brand awareness (now %s), which influences customer choice.
+Risultati per paese — ultimo mese	Results by country — last month
+Costi	Costs
+Come si vince	How to win
+La partita dura il numero di anni scelto all'inizio (oppure senza fine). Alla scadenza ricevi una valutazione basata sul rendimento annuo composto per l'azionista: valore d'impresa finale (EBITDA annuo × 7–10, più cassa, meno debito) più i dividendi distribuiti, rispetto al capitale iniziale.	The game lasts the number of years chosen at the start (or forever). At the end you are graded on the compound annual shareholder return: final enterprise value (annual EBITDA × 7–10, plus cash, minus debt) plus dividends paid, relative to the starting capital.
+Voti: S oltre il 30% annuo, A oltre il 22%, B oltre il 15%, C oltre l'8%, D oltre il 2%. I dividendi (scheda Finanze) aumentano anche la fiducia del CdA.	Grades: S above 30% a year, A above 22%, B above 15%, C above 8%, D above 2%. Dividends (Finance tab) also raise board confidence.
+Perdi se il consiglio di amministrazione ti sfiducia (fiducia a zero) o se la società resta insolvente per 4 mesi.	You lose if the board dismisses you (confidence at zero) or if the company stays insolvent for 4 months.
+Spettro radio	Radio spectrum
+Ogni tecnologia richiede frequenze. Le bande basse (700–900 MHz) propagano lontano e penetrano negli edifici: ideali per la copertura. Le bande alte (1800–3600 MHz) offrono più banda e quindi più capacità, ma le celle sono piccole.	Every technology needs frequencies. Low bands (700–900 MHz) travel far and penetrate buildings: ideal for coverage. High bands (1800–3600 MHz) offer more bandwidth and therefore more capacity, but cells are small.
+Lo spettro si compra in blocchi (es. 5 MHz FDD). Nuove bande vengono messe all'asta negli anni: i concorrenti si aggiudicano i blocchi che non prendi. Il refarming permette di riutilizzare lo spettro 2G per UMTS e LTE.	Spectrum is bought in blocks (e.g. 5 MHz FDD). New bands are auctioned over the years: rivals win the blocks you don't take. Refarming lets you reuse 2G spectrum for UMTS and LTE.
+Propagazione e copertura	Propagation and coverage
+Il segnale viene calcolato con il modello di Okumura-Hata sul terreno reale (ETOPO 2022), con perdite aggiuntive per bosco e canyon urbani. Le montagne generano ombre radio: un sito in valle copre poco.	Signal is computed with the Okumura-Hata model over real terrain (ETOPO 2022), with extra losses for forest and urban canyons. Mountains cast radio shadows: a site in a valley covers little.
+Soglie di servizio: GSM −104 dBm, UMTS −106, LTE −112 dBm all'aperto. All'interno degli edifici servono circa 14 dB in più. La copertura della popolazione usa la densità reale (GHSL 2020).	Service thresholds: GSM −104 dBm, UMTS −106, LTE −112 dBm outdoors. Indoors you need about 14 dB more. Population coverage uses real density (GHSL 2020).
+Capacità GSM: TRX ed Erlang	GSM capacity: TRX and Erlang
+Un TRX GSM occupa una portante da 200 kHz con 8 timeslot. Tolti i canali di segnalamento, ogni settore offre 8·TRX − 1 − (TRX/4) canali di traffico.	A GSM TRX occupies a 200 kHz carrier with 8 timeslots. After signalling channels, each sector offers 8·TRX − 1 − (TRX/4) traffic channels.
+Il traffico sostenibile si calcola con la formula di Erlang B al 2% di blocco: con 22 canali si servono circa 14,9 Erlang, con 46 circa 36,5 (efficienza di trunking). Un abbonato genera circa 25 mErlang nell'ora di punta.	Sustainable traffic is computed with the Erlang B formula at 2% blocking: 22 channels carry about 14.9 Erlang, 46 about 36.5 (trunking efficiency). A subscriber generates about 25 mErlang at busy hour.
+Il numero massimo di TRX per settore dipende dallo spettro: portanti disponibili diviso il fattore di riuso effettivo (circa 7 con frequency hopping), fino a 12.	The maximum number of TRX per sector depends on spectrum: available carriers divided by the effective reuse factor (about 7 with frequency hopping), up to 12.
+Capacità 3G / 4G / 5G	3G / 4G / 5G capacity
+Le reti a pacchetto si dimensionano in Mbps: banda usata × efficienza spettrale × settori. L'efficienza migliora con gli anni: UMTS da 0,45 (2002) a 1,05 bit/s/Hz (HSPA+, 2013), LTE da 1,35 a 2,3 (LTE-Advanced), NR da 3 a 5.	Packet networks are dimensioned in Mbps: used bandwidth × spectral efficiency × sectors. Efficiency improves over the years: UMTS from 0.45 (2002) to 1.05 bit/s/Hz (HSPA+, 2013), LTE from 1.35 to 2.3 (LTE-Advanced), NR from 3 to 5.
+Ogni apparato parte con una portante; aggiungendone altre (fino allo spettro posseduto) aumenti la capacità. La sectorizzazione a 6 settori dà circa +85% senza nuovi siti.	Each radio starts with one carrier; adding more (up to the spectrum you hold) increases capacity. Splitting to 6 sectors gives about +85% without new sites.
+Il backhaul limita tutto il sito: un ponte radio porta 400 Mbps, la fibra 10 Gbps.	Backhaul limits the whole site: a microwave link carries 400 Mbps, fibre 10 Gbps.
+Mercato e clienti	Market and customers
+Tre segmenti (giovani, famiglie, business) scelgono con un modello logit: prezzo, minuti, SMS, dati, copertura, qualità della rete e notorietà del marchio. Puoi conquistare solo chi vive nelle zone coperte.	Three segments (youth, families, business) choose with a logit model: price, minutes, SMS, data, coverage, network quality and brand awareness. You can only win people who live in covered areas.
+La penetrazione delle SIM segue una curva logistica reale: nel 1995 pochi hanno un cellulare, nel 2010 più di uno a testa. Il traffico dati esplode con 3G e 4G.	SIM penetration follows a realistic logistic curve: in 1995 few people own a mobile, by 2010 more than one each. Data traffic explodes with 3G and 4G.
+Conti economici	Accounts
+Ricavi: canoni dei clienti e terminazione delle chiamate in arrivo. Costi: affitto e energia dei siti, backhaul, apparati, canoni di spettro, interconnessione, assistenza clienti, acquisizione clienti (CAC), rete vendita, personale, IT, marketing.	Revenue: customer fees and termination of incoming calls. Costs: site rent and power, backhaul, radios, spectrum fees, interconnection, customer care, customer acquisition (CAC), sales network, staff, IT, marketing.
+La linea di credito dipende da EBITDA e attivi. Ammortamenti e interessi riducono l'utile; le tasse si pagano solo sugli utili.	The credit line depends on EBITDA and assets. Depreciation and interest reduce profit; tax is paid only on profits.
+Scorciatoie	Shortcuts
+Spazio: pausa / riprendi · 1, 2, 3: velocità · F5: salvataggio rapido (slot 1) · F1: questa guida · Rotella: zoom mappa · Tasto destro o centrale: trascina la mappa.	Space: pause / resume · 1, 2, 3: speed · F5: quick save (slot 1) · F1: this guide · Wheel: zoom map · Right or middle button: drag the map.
+Concetti tecnici ed economici della simulazione	Technical and economic concepts of the simulation
+Riavvia il tutorial	Restart the tutorial
+Livello	Layer
+Terreno	Terrain
+Popolazione	Population
+Copertura	Coverage
+Carico celle	Cell load
+Strumenti	Tools
+Seleziona	Select
+Ispeziona celle e siti	Inspect cells and sites
+35 m, 3 settori, copertura ampia	35 m, 3 sectors, wide coverage
+22 m, solo aree edificate	22 m, built-up areas only
+8 m, capacità in centro città	8 m, capacity in city centres
+Apparati da installare	Radios to install
+Backhaul: ponte radio	Backhaul: microwave
+Collegamento del sito al core network	Link from the site to the core network
+UTILIZZO CELLA SERVENTE (ORA DI PUNTA)	SERVING CELL UTILISATION (BUSY HOUR)
+LIVELLO DI SEGNALE (dBm, OUTDOOR)	SIGNAL LEVEL (dBm, OUTDOOR)
+Nessuna licenza in questo paese.\nVai su Espansione.	No licence in this country.\nGo to Expansion.
+Nessuno spettro posseduto:\nacquistalo nella scheda Spettro.	You hold no spectrum:\nbuy some in the Spectrum tab.
+Backhaul: 	Backhaul: 
+fibra ottica	optical fibre
+ponte radio	microwave
+Clicca sulla mappa per ispezionare. Trascina per spostarti, rotella per lo zoom.	Click the map to inspect. Drag to pan, wheel to zoom.
+Costo: %s\nCanone + energia: %s/mese\nPermessi e lavori: ~%d giorni	Cost: %s\nRent + power: %s/month\nPermits and works: ~%d days
+%.4f°%s  %.4f°%s   cella %d,%d	%.4f°%s  %.4f°%s   cell %d,%d
+Licenza operatore	Operator licence
+sì	yes
+Siti	Sites
+Copertura popolazione (outdoor / indoor)	Population coverage (outdoor / indoor)
+Cella 30\" · %.2f km²	30\" cell · %.2f km²
+Coordinate	Coordinates
+Quota	Share
+Altitudine	Elevation
+Densità	Density
+Morfologia	Land use
+Segnale ricevuto (best server)	Received signal (best server)
+Nessuna copertura della tua rete.	No coverage from your network.
+IN ESERCIZIO	ON AIR
+IN COSTRUZIONE	UNDER CONSTRUCTION
+GUASTO	FAULT
+Località	Location
+Quota terreno	Ground elevation
+Altezza antenne	Antenna height
+Potenza TX / EIRP	TX power / EIRP
+Settori	Sectors
+Sectorizza a 6	Split to 6
+Sostituisce le antenne con 6 settori più stretti: circa +85%% di capacità, stessa copertura. Costo %s	Replaces the antennas with 6 narrower sectors: about +85%% capacity, same coverage. Cost %s
+Permessi e lavori: %d giorni rimanenti	Permits and works: %d days left
+Apparati radio	Radios
+port.	carr.
+Aggiungi 1 %s per settore (%s)	Add 1 %s per sector (%s)
+install. %dg	install. %dd
+Rimuovi apparato	Remove radio
++ Aggiungi apparato…	+ Add radio…
+Traffico (ultimo mese)	Traffic (last month)
+Utenti serviti	Users served
+2G traffico / capacità	2G traffic / capacity
+%s domanda / capacità	%s demand / capacity
+Potenza TX	TX power
+Passa a fibra	Upgrade to fibre
+Dismetti	Decommission
+Mercato mobile — %s	Mobile market — %s
+Penetrazione, quote di mercato e posizionamento dei concorrenti	Penetration, market shares and competitor positioning
+SIM attive	Active SIMs
+su %s abitanti	out of %s inhabitants
+Penetrazione	Penetration
+SIM per abitante	SIMs per inhabitant
+La tua quota	Your share
+%s clienti	%s subscribers
+Notorietà del marchio	Brand awareness
+investimento marketing: %s/mese	marketing spend: %s/month
+Quote di mercato (clienti)	Market shares (subscribers)
+Operatore	Operator
+Cop. 2G	2G cov.
+Cop. 3G	3G cov.
+Cop. 4G	4G cov.
+Cop. 5G	5G cov.
+Qualità	Quality
+Marchio	Brand
+In arrivo: %s ha ottenuto la licenza e prevede di lanciare il servizio nel %d.	Coming soon: %s has obtained a licence and plans to launch service in %d.
+Quota di mercato nel tempo	Market share over time
+Segmenti di clientela	Customer segments
+Segmento	Segment
+Peso	Weight
+Sensib. prezzo	Price sens.
+Peso copertura	Coverage weight
+Peso qualità	Quality weight
+Tuoi clienti	Your customers
+Rete radio — %s	Radio network — %s
+Indicatori di rete nell'ora di punta e registro dei siti	Busy-hour network indicators and site register
+Siti in esercizio	Sites on air
+%d in costruzione · %d guasti	%d under construction · %d faulty
+Qualità percepita	Perceived quality
+indice di soddisfazione rete	network satisfaction index
+Throughput medio	Average throughput
+per utente attivo, ora di punta	per active user, busy hour
+Tasso di caduta	Drop rate
+Capacità totale	Total capacity
+somma delle celle	sum of all cells
+Traffico ora di punta	Busy-hour traffic
+domanda offerta alla rete	demand offered to the network
+Siti congestionati	Congested sites
+utilizzo > 90%	utilisation > 90%
+Area coperta (4G)	Area covered (4G)
+Pianificazione capacità	Capacity planning
+Nessun apparato oltre l'85% di carico che possa essere potenziato con TRX o portanti aggiuntivi.	No radio above 85% load that can be upgraded with extra TRX or carriers.
+%d siti carichi: servono %d TRX/portanti aggiuntivi per scendere sotto il 75%% di carico. Costo stimato %s.	%d loaded sites: %d extra TRX/carriers are needed to get below 75%% load. Estimated cost %s.
+Dove lo spettro non basta, sectorizza il sito (6 settori) o costruisci siti vicini.	Where spectrum is not enough, split the site (6 sectors) or build nearby sites.
+Potenzia capacità	Upgrade capacity
+Copertura della popolazione per tecnologia	Population coverage by technology
+Registro siti (%d)	Site register (%d)
+Sito	Site
+Tipo	Type
+Stato	Status
+Apparati	Radios
+Utenti	Users
+Carico max	Max load
+Nessun sito. Usa la Mappa per costruire il primo traliccio.	No sites. Use the Map to build your first tower.
+Tutto	All
+Mercato e concorrenza	Market and competition
+Finanza	Finance
+Avvisi	Alerts
+Notizie e registro eventi	News and event log
+Gli ultimi 400 eventi della tua società e del settore	The last 400 events for your company and the industry
+Offerte commerciali — %s	Commercial plans — %s
+Prezzi in euro al mese. Il mercato sceglie in base a prezzo, bundle, copertura, qualità e notorietà del marchio.	Prices in euros per month. The market chooses on price, bundle, coverage, quality and brand awareness.
+Serve la licenza di operatore in questo paese (scheda Espansione).	You need an operator licence in this country (Expansion tab).
+Il tuo listino	Your price list
++ Nuova offerta	+ New plan
+/mese	/month
+Minuti: %s	Minutes: %s
+Dati: %s	Data: %s
+%s/mese	%s/month
+Modifica	Edit
+Ritira	Withdraw
+Rilancia	Relaunch
+Offerta ritirata dal mercato: i clienti migrano gradualmente.	Plan withdrawn from the market: customers migrate gradually.
+Modifica offerta	Edit plan
+Nuova offerta	New plan
+Nome	Name
+Ricaricabile (prepagato)	Prepaid
+Abbonamento (postpagato)	Contract (postpaid)
+Contratto	Contract
+Tecnologia max	Max technology
+Prezzo mensile	Monthly price
+Minuti (<0 = illimitati)	Minutes (<0 = unlimited)
+SMS (<0 = illimitati)	SMS (<0 = unlimited)
+Dati (-1 = illimitati)	Data (-1 = unlimited)
+Fabbisogno medio di mercato: %s min voce · %s GB dati al mese	Average market need: %s voice min · %s GB data per month
+Quota di scelta stimata tra i nuovi clienti	Estimated choice share among new customers
+Salva modifiche	Save changes
+Lancia offerta	Launch plan
+Quota stimata	Estimated share
+Utilità	Utility
+Miglior rivale	Best rival
+La tua copertura (%s) limita fortemente le vendite: chi non è coperto non può abbonarsi.	Your coverage (%s) strongly limits sales: people who are not covered cannot subscribe.
+%s: lanciata l'offerta '%s' a € %.2f/mese.	%s: launched plan '%s' at € %.2f/month.
+Offerte dei concorrenti	Competitor plans
+Tecn.	Tech
+Prezzo	Price
+Minuti	Minutes
+Dati	Data
+illim.	unlim.
+ricaric.	prepaid
+abbon.	contract
+Spettro radio — %s	Radio spectrum — %s
+Licenze per banda: i blocchi FDD sono coppie downlink/uplink, i blocchi TDD sono condivisi.	Licences per band: FDD blocks are downlink/uplink pairs, TDD blocks are shared.
+Non hai la licenza di operatore in %s: puoi consultare lo spettro ma non acquistarlo (vedi Espansione).	You have no operator licence in %s: you can browse spectrum but not buy it (see Expansion).
+disponibile dal %d	available from %d
+ASTA IN CORSO	AUCTION IN PROGRESS
+%s MHz · %s · blocchi da %s MHz	%s MHz · %s · %s MHz blocks
+Refarming: usa lo spettro %s già posseduto	Refarming: uses the %s spectrum you already hold
+Tuoi blocchi utilizzabili: %d (%s MHz)	Your usable blocks: %d (%s MHz)
+liberi: %d/%d	free: %d/%d
+Prezzo per blocco	Price per block
+Acquista 1 blocco	Buy 1 block
+Espansione internazionale	International expansion
+Ottieni la licenza di operatore in altri paesi. Ogni mercato ha economia, regolatore, spettro e concorrenti propri.	Obtain operator licences in other countries. Each market has its own economy, regulator, spectrum and competitors.
+clienti · quota %s · %d siti	subscribers · share %s · %d sites
+PIL/ab.	GDP/cap.
+Prezzi	Prices
+Ritardo tecn.	Tech lag
+Licenza	Licence
+attiva	active
+Vai al mercato	Go to market
+Ottieni licenza	Get licence
+Salta	Skip
+Chiudi il tutorial (riattivabile dalle impostazioni)	Close the tutorial (can be re-enabled in settings)
+Avanti	Next
+Benvenuto in %s	Welcome to %s
+Sei l'amministratore delegato di un nuovo operatore mobile in %s. In alto vedi cassa, debito, clienti, ricavi e la fiducia del consiglio di amministrazione. Il tempo è in pausa: lo avvii con i pulsanti velocità o con la barra spaziatrice.	You are the CEO of a new mobile operator in %s. At the top you can see cash, debt, subscribers, revenue and the board's confidence. Time is paused: start it with the speed buttons or the space bar.
+1. Acquista spettro	1. Buy spectrum
+Senza frequenze non puoi trasmettere. Apri la scheda Spettro e acquista almeno un blocco GSM 900 (ottima copertura) o DCS 1800 (più capacità, celle più piccole).	Without frequencies you cannot transmit. Open the Spectrum tab and buy at least one GSM 900 block (great coverage) or DCS 1800 (more capacity, smaller cells).
+2. Costruisci il primo sito	2. Build your first site
+Nella Mappa scegli lo strumento «Traliccio macro» e clicca su una grande città. Il segnale viene calcolato sul terreno reale: colline e montagne creano zone d'ombra. Il sito entra in servizio dopo permessi e lavori.	On the Map choose the «Macro tower» tool and click a large city. Signal is computed over real terrain: hills and mountains create shadow zones. The site goes on air after permits and works.
+3. Fai scorrere il tempo	3. Let time run
+Premi ▶ (o 1, 2, 3 per le velocità). Mentre i siti si costruiscono, piazzane altri nelle città principali: la copertura della popolazione è ciò che porta clienti.	Press ▶ (or 1, 2, 3 for speeds). While sites are being built, place more in the main cities: population coverage is what brings customers.
+4. Le tue offerte	4. Your plans
+Nella scheda Offerte hai un piano di partenza. Ogni segmento (giovani, famiglie, business) valuta prezzo, minuti, dati, copertura, qualità e notorietà del marchio. Crea un'offerta per ciascun segmento.	In the Plans tab you have a starter plan. Each segment (youth, families, business) weighs price, minutes, data, coverage, quality and brand awareness. Create a plan for each segment.
+5. Fatti conoscere	5. Get known
+Nessuno compra da un marchio sconosciuto. In Finanze imposta un budget marketing mensile: aumenta la notorietà, ma pesa sull'EBITDA.	Nobody buys from an unknown brand. In Finance set a monthly marketing budget: it raises awareness but weighs on EBITDA.
+6. Capacità della rete	6. Network capacity
+Ogni settore GSM ha un numero limitato di TRX (8 canali ciascuno) dimensionati con la formula di Erlang B. Quando il carico supera il 90% le chiamate vengono bloccate e la qualità crolla. In Rete trovi «Potenzia capacità»; nella Mappa puoi aggiungere TRX o sectorizzare un singolo sito.	Each GSM sector has a limited number of TRX (8 channels each), dimensioned with the Erlang B formula. When load exceeds 90% calls are blocked and quality collapses. In Network you'll find «Upgrade capacity»; on the Map you can add TRX or split a single site.
+7. Il consiglio di amministrazione	7. The board of directors
+Ogni anno il CdA fissa degli obiettivi. Raggiungerli aumenta la fiducia; se scende a zero vieni sostituito. Alla fine del mandato riceverai una valutazione basata sul valore d'impresa.	Every year the board sets goals. Meeting them raises confidence; if it reaches zero you are replaced. At the end of your mandate you will be graded on shareholder value.
+Buon lavoro!	Good luck!
+Nuove tecnologie (UMTS, LTE, 5G) e aste di frequenze arriveranno negli anni; i concorrenti reagiranno. Quando il mercato nazionale è solido, espanditi all'estero dalla scheda Espansione. Premi F1 per la guida.	New technologies (UMTS, LTE, 5G) and spectrum auctions will arrive over the years; rivals will react. Once your home market is solid, expand abroad from the Expansion tab. Press F1 for the guide.
+Fine	Finish
+In attesa…	Waiting…
+Avanti ✓	Next ✓
+portanti	carriers
+portante	carrier
+%d m s.l.m.	%d m a.s.l.
+ricaricabile	prepaid
+abbonamento	contract
+illimitati	unlimited
+vuoto	empty
+nessuno	none
+guasto	fault
+assente	none
+assegnata	assigned
+installazione	installing
+Piano di copertura: avviati %d nuovi siti nelle città scoperte.	Coverage plan: %d new sites started in uncovered cities.
+Rollout %s: apparati ordinati su %d siti.	%s rollout: radios ordered on %d sites.
+Pianificazione automatica	Automatic planning
+Piano di copertura	Coverage plan
+Serve spettro utilizzabile.	Usable spectrum required.
+tralicci macro con %s nelle città più popolose ancora scoperte	macro towers with %s in the most populous uncovered cities
++%d siti	+%d sites
+Costo stimato %s	Estimated cost %s
+Rollout %s	%s rollout
+%d siti senza questa banda	%d sites without this band
+ai %d più carichi	to the %d busiest
+Piano di copertura: avviati %d nuovi siti nelle zone scoperte.	Coverage plan: %d new sites started in uncovered areas.
+tralicci macro con %s nelle città e nelle zone popolate ancora scoperte	macro towers with %s in the cities and populated areas still uncovered
+Densificazione	Densification
+Nessun sito saturo senza margini: usa prima il piano di capacità e la sectorizzazione.	No saturated site without headroom: use the capacity plan and sectorisation first.
+%d siti saturi al limite dello spettro: nuovi siti a 1-2 km	%d saturated sites at the spectrum limit: new sites 1-2 km away
+Densificazione: avviati %d nuovi siti accanto alle celle sature.	Densification: %d new sites started next to saturated cells.
+Potenziamento capacità: %d siti collegati in fibra ottica.	Capacity upgrade: %d sites connected by fibre.
+Il piano collega in fibra %d siti con il ponte radio saturo.	The plan connects by fibre %d sites whose microwave link is saturated.
+Sectorizzazione	Sectorisation
+%d siti saturi passano da 3 a 6 settori (circa +85%% di capacità)	%d saturated sites go from 3 to 6 sectors (about +85%% capacity)
+i %d più carichi	the %d busiest
+catena di supermercati	supermarket chain
+banca	bank
+operatore per stranieri	ethnic-market operator
+marchio giovane digitale	young digital brand
+operatore di rete fissa	fixed-line operator
+club calcistico	football club
+%s: %s non ha rinnovato l'accordo e porta i suoi %s clienti su un'altra rete.	%s: %s did not renew and moves its %s customers to another network.
+%s: %s rescinde l'accordo per la scarsa qualità della rete (%s clienti persi).	%s: %s terminates the agreement because of poor network quality (%s customers lost).
+%s: scade il contratto con %s. Rinnovo proposto a %s per cliente al mese.	%s: the contract with %s is expiring. Renewal proposed at %s per customer per month.
+%s, %s, vuole lanciare un operatore virtuale sulla tua rete: punta a %s clienti in 3-4 anni e offre %s per cliente al mese per %d mesi.	%s, a %s, wants to launch a virtual operator on your network: it targets %s customers in 3-4 years and offers %s per customer per month for %d months.
+Proposta di accordo MVNO	MVNO agreement proposal
+Rispondi entro 3 mesi dal pannello Mercato.	Reply within 3 months from the Market panel.
+Accordo firmato: %s è ora ospitato sulla tua rete in %s.	Agreement signed: %s is now hosted on your network in %s.
+%s: %s lascia la tua rete (%s clienti).	%s: %s leaves your network (%s customers).
+Ingrosso MVNO	MVNO wholesale
+Operatori virtuali (MVNO) sulla tua rete	Virtual operators (MVNOs) on your network
+Nessuna proposta per ora. Gli operatori virtuali cercano reti con buona copertura (oltre il 45%) e qualità (oltre il 70%): portano ricavi all'ingrosso ma occupano capacità.	No proposals yet. Virtual operators look for networks with good coverage (above 45%) and quality (above 70%): they bring wholesale revenue but use capacity.
+Clienti ospitati %s · ricavi all'ingrosso %s/mese	Hosted customers %s · wholesale revenue %s/month
+Canone/cliente	Fee/customer
+rinnovo	renewal
+proposta	proposal
+%d mesi	%d months
+perso	lost
+chiuso	closed
+Accetta	Accept
+Rifiuta	Decline
+scade tra %d mesi	expires in %d months
+Area coperta (%s)	Area covered (%s)
+Nella scheda Rete trovi i pianificatori: il piano di capacità aggiunge TRX e portanti fino al limite dello spettro e collega in fibra i siti con il ponte radio saturo; il piano di copertura costruisce tralicci nelle città e nelle zone popolate ancora scoperte; la sectorizzazione porta i siti saturi a 6 settori; la densificazione costruisce nuovi siti a 1–2 km da quelli saturi che non hanno più margini.	In the Network tab you find the planners: the capacity plan adds TRX and carriers up to the spectrum limit and connects by fibre the sites whose microwave link is saturated; the coverage plan builds towers in the cities and populated areas still uncovered; sectorisation takes saturated sites to 6 sectors; densification builds new sites 1–2 km from saturated sites that have no headroom left.
+Il traffico dati cresce del 40–60% l'anno: senza investimenti continui la qualità scende, i clienti se ne vanno e il CdA perde fiducia.	Data traffic grows 40–60% a year: without continuous investment quality drops, customers leave and the board loses confidence.
+Operatori virtuali (MVNO)	Virtual operators (MVNOs)
+Con buona copertura e qualità ricevi proposte da operatori virtuali (supermercati, banche, marchi digitali). Pagano un canone mensile per cliente ospitato, ma i loro clienti usano la tua rete. Se la qualità scende sotto il 50% possono rescindere; alla scadenza propongono il rinnovo a un canone più basso.	With good coverage and quality you receive proposals from virtual operators (supermarkets, banks, digital brands). They pay a monthly fee per hosted customer, but their customers use your network. If quality falls below 50% they may terminate; at expiry they propose renewal at a lower fee.
+%s: la proposta di %s scade il mese prossimo. Accettala o rifiutala nella scheda Mercato.	%s: the proposal from %s expires next month. Accept or decline it in the Market tab.

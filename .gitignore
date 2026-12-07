@@ -1,0 +1,5 @@
+# dati generati da tools/worldgen (troppo grandi per git)
+data/world/
+.godot/
+*.import
+build/
